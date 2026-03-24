@@ -1,0 +1,139 @@
+import fs from 'fs/promises';
+import path from 'path';
+import type { Logger } from 'pino';
+import {
+  type AppConfig,
+  type TMProfile,
+  type SessionGroup,
+  CONFIG_VERSION,
+  WT_SETTINGS_PATHS,
+} from '@terminal-manager/shared';
+
+const DATA_DIR = path.resolve('data');
+const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
+
+export class ConfigStore {
+  private config: AppConfig | null = null;
+
+  constructor(private logger: Logger) {}
+
+  async initialize(): Promise<void> {
+    try {
+      await fs.mkdir(DATA_DIR, { recursive: true });
+      const raw = await fs.readFile(CONFIG_PATH, 'utf-8');
+      this.config = JSON.parse(raw) as AppConfig;
+      this.logger.info('Loaded existing config');
+    } catch {
+      // Detect WT settings path
+      const wtPath = await this.detectWTSettingsPath();
+      this.config = {
+        version: CONFIG_VERSION,
+        profiles: [],
+        groups: [],
+        settings: {
+          wtSettingsPath: wtPath,
+          syncEnabled: false,
+          backupBeforeSync: true,
+          serverPort: 3099,
+        },
+      };
+      await this.save();
+      this.logger.info({ wtPath }, 'Created new config');
+    }
+  }
+
+  private async detectWTSettingsPath(): Promise<string> {
+    for (const [name, p] of Object.entries(WT_SETTINGS_PATHS)) {
+      try {
+        await fs.access(p);
+        this.logger.info({ path: p, source: name }, 'Found WT settings');
+        return p;
+      } catch {
+        // Try next path
+      }
+    }
+    this.logger.warn('Could not auto-detect WT settings path, using Store default');
+    return WT_SETTINGS_PATHS.store;
+  }
+
+  getConfig(): AppConfig {
+    if (!this.config) throw new Error('Config not initialized');
+    return this.config;
+  }
+
+  getProfiles(): TMProfile[] {
+    return this.getConfig().profiles;
+  }
+
+  getProfile(id: string): TMProfile | undefined {
+    return this.getConfig().profiles.find((p) => p.id === id);
+  }
+
+  addProfile(profile: TMProfile): void {
+    this.getConfig().profiles.push(profile);
+  }
+
+  updateProfile(id: string, updates: Record<string, unknown>): TMProfile | undefined {
+    const profiles = this.getConfig().profiles;
+    const idx = profiles.findIndex((p) => p.id === id);
+    if (idx === -1) return undefined;
+
+    const existing = profiles[idx];
+    const merged: Record<string, unknown> = { ...existing };
+
+    // Apply updates: null means "clear the field", undefined/missing means "keep existing"
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) {
+        delete merged[key];
+      } else {
+        merged[key] = value;
+      }
+    }
+
+    merged.updatedAt = new Date().toISOString();
+    profiles[idx] = merged as TMProfile;
+    return profiles[idx];
+  }
+
+  deleteProfile(id: string): boolean {
+    const config = this.getConfig();
+    const before = config.profiles.length;
+    config.profiles = config.profiles.filter((p) => p.id !== id);
+    return config.profiles.length < before;
+  }
+
+  getGroups(): SessionGroup[] {
+    return this.getConfig().groups;
+  }
+
+  getGroup(id: string): SessionGroup | undefined {
+    return this.getConfig().groups.find((g) => g.id === id);
+  }
+
+  addGroup(group: SessionGroup): void {
+    this.getConfig().groups.push(group);
+  }
+
+  updateGroup(id: string, updates: Partial<SessionGroup>): SessionGroup | undefined {
+    const groups = this.getConfig().groups;
+    const idx = groups.findIndex((g) => g.id === id);
+    if (idx === -1) return undefined;
+    groups[idx] = { ...groups[idx], ...updates, updatedAt: new Date().toISOString() };
+    return groups[idx];
+  }
+
+  deleteGroup(id: string): boolean {
+    const config = this.getConfig();
+    const before = config.groups.length;
+    config.groups = config.groups.filter((g) => g.id !== id);
+    return config.groups.length < before;
+  }
+
+  async save(): Promise<void> {
+    if (!this.config) throw new Error('Config not initialized');
+    const tmpPath = CONFIG_PATH + '.tmp';
+    await fs.writeFile(tmpPath, JSON.stringify(this.config, null, 2), 'utf-8');
+    await fs.rename(tmpPath, CONFIG_PATH);
+    this.logger.debug('Config saved');
+  }
+}

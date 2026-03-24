@@ -1,0 +1,73 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import pino from 'pino';
+import { DEFAULT_PORT } from '@terminal-manager/shared';
+import { errorHandler } from './middleware/error-handler.js';
+import { createRateLimiter } from './middleware/rate-limit.js';
+import { healthRouter } from './routes/health.js';
+import { importRouter } from './routes/import.js';
+import { profilesRouter } from './routes/profiles.js';
+import { groupsRouter } from './routes/groups.js';
+import { schemesRouter } from './routes/schemes.js';
+import { launchRouter } from './routes/launch.js';
+import { shellsRouter } from './routes/shells.js';
+import { syncRouter } from './routes/sync.js';
+import { ConfigStore } from './services/config-store.js';
+import { WTSettingsService } from './services/wt-settings.js';
+import { SyncService } from './services/sync.js';
+
+export const logger = pino({
+  transport: {
+    target: 'pino-pretty',
+    options: { colorize: true },
+  },
+});
+
+const app = express();
+const port = process.env.PORT ? parseInt(process.env.PORT) : DEFAULT_PORT;
+
+// Initialize services
+const configStore = new ConfigStore(logger);
+await configStore.initialize();
+
+const wtSettings = new WTSettingsService(configStore, logger);
+const syncService = new SyncService(configStore, logger);
+
+// Make services available to routes
+app.locals.configStore = configStore;
+app.locals.wtSettings = wtSettings;
+app.locals.syncService = syncService;
+app.locals.logger = logger;
+
+// Middleware
+app.use(helmet({ contentSecurityPolicy: false }));
+app.use(cors({ origin: ['http://localhost:5173', `http://localhost:${port}`] }));
+app.use(express.json());
+app.use(createRateLimiter());
+
+// Routes
+app.use('/api/health', healthRouter);
+app.use('/api/import', importRouter);
+app.use('/api/profiles', profilesRouter);
+app.use('/api/groups', groupsRouter);
+app.use('/api/schemes', schemesRouter);
+app.use('/api/launch', launchRouter);
+app.use('/api/shells', shellsRouter);
+app.use('/api/sync', syncRouter);
+
+// Error handler (must be last)
+app.use(errorHandler);
+
+const server = app.listen(port, () => {
+  logger.info({ port }, `Terminal Manager server running at http://localhost:${port}`);
+});
+
+server.on('error', (err: NodeJS.ErrnoException) => {
+  if (err.code === 'EADDRINUSE') {
+    logger.error({ port }, `Port ${port} is already in use. Kill the other process or set PORT env var.`);
+  } else {
+    logger.error({ err }, 'Server failed to start');
+  }
+  process.exit(1);
+});

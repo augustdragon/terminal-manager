@@ -1,0 +1,79 @@
+import { Router } from 'express';
+import { nanoid } from 'nanoid';
+import { CreateGroupSchema, UpdateGroupSchema } from '@terminal-manager/shared';
+import type { ConfigStore } from '../services/config-store.js';
+import type { Logger } from 'pino';
+
+export const groupsRouter = Router();
+
+groupsRouter.get('/', (req, res) => {
+  const configStore = req.app.locals.configStore as ConfigStore;
+  res.json(configStore.getGroups());
+});
+
+groupsRouter.get('/:id', (req, res) => {
+  const configStore = req.app.locals.configStore as ConfigStore;
+  const group = configStore.getGroup(req.params.id);
+  if (!group) {
+    res.status(404).json({ error: 'Group not found' });
+    return;
+  }
+  res.json(group);
+});
+
+groupsRouter.post('/', async (req, res, next) => {
+  try {
+    const result = CreateGroupSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ error: 'Validation failed', details: result.error.issues });
+      return;
+    }
+
+    const configStore = req.app.locals.configStore as ConfigStore;
+    const now = new Date().toISOString();
+    const group = { ...result.data, id: nanoid(), createdAt: now, updatedAt: now };
+    configStore.addGroup(group);
+    await configStore.save();
+    res.status(201).json(group);
+  } catch (err) {
+    next(err);
+  }
+});
+
+groupsRouter.put('/:id', async (req, res, next) => {
+  try {
+    const result = UpdateGroupSchema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({ error: 'Validation failed', details: result.error.issues });
+      return;
+    }
+
+    const configStore = req.app.locals.configStore as ConfigStore;
+    const updated = configStore.updateGroup(req.params.id, result.data);
+    if (!updated) {
+      res.status(404).json({ error: 'Group not found' });
+      return;
+    }
+    await configStore.save();
+    res.json(updated);
+  } catch (err) {
+    next(err);
+  }
+});
+
+groupsRouter.delete('/:id', async (req, res, next) => {
+  try {
+    const configStore = req.app.locals.configStore as ConfigStore;
+    const logger = req.app.locals.logger as Logger;
+    const deleted = configStore.deleteGroup(req.params.id);
+    if (!deleted) {
+      res.status(404).json({ error: 'Group not found' });
+      return;
+    }
+    await configStore.save();
+    logger.info({ id: req.params.id }, 'Group deleted');
+    res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+});
