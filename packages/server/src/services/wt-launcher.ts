@@ -15,10 +15,13 @@ function appendProfileArgs(args: string[], profile: TMProfile, titleOverride?: s
     args.push(escapeArg(profile.commandline));
   }
   if (profile.startingDirectory) args.push('-d', escapeArg(profile.startingDirectory));
-  if (titleOverride) args.push('--title', escapeArg(titleOverride));
+  if (titleOverride) {
+    args.push('--title', escapeArg(titleOverride));
+    // Only lock the title when an explicit override is provided
+    args.push('--suppressApplicationTitle');
+  }
   if (profile.tabColor) args.push('--tabColor', escapeArg(profile.tabColor));
   if (profile.colorScheme) args.push('--colorScheme', escapeArg(profile.colorScheme));
-  if (profile.name) args.push('--suppressApplicationTitle');
 }
 
 export function buildProfileLaunchCommand(profile: TMProfile): string {
@@ -44,12 +47,14 @@ export function buildGroupLaunchCommand(
       const effective = dir ? { ...profile, startingDirectory: dir } : profile;
 
       if (tabIndex === 0 && paneIndex === 0) {
-        const args: string[] = [];
-        appendProfileArgs(args, effective, tab.title || profile.name);
+        // Explicitly use new-tab even for the first tab — some wt.exe flags
+        // (like --title) don't apply correctly on the implicit first tab
+        const args = ['new-tab'];
+        appendProfileArgs(args, effective, tab.title || undefined);
         parts.push(args.join(' '));
       } else if (paneIndex === 0) {
         const args = ['new-tab'];
-        appendProfileArgs(args, effective, tab.title || profile.name);
+        appendProfileArgs(args, effective, tab.title || undefined);
         parts.push(args.join(' '));
       } else {
         const splitFlag = pane.splitDirection === 'horizontal' ? '-H' : '-V';

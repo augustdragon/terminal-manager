@@ -114,11 +114,24 @@ export class ConfigStore {
     this.getConfig().groups.push(group);
   }
 
-  updateGroup(id: string, updates: Partial<SessionGroup>): SessionGroup | undefined {
+  updateGroup(id: string, updates: Record<string, unknown>): SessionGroup | undefined {
     const groups = this.getConfig().groups;
     const idx = groups.findIndex((g) => g.id === id);
     if (idx === -1) return undefined;
-    groups[idx] = { ...groups[idx], ...updates, updatedAt: new Date().toISOString() };
+
+    const existing = groups[idx];
+    const merged: Record<string, unknown> = { ...existing };
+
+    for (const [key, value] of Object.entries(updates)) {
+      if (value === null) {
+        delete merged[key];
+      } else {
+        merged[key] = value;
+      }
+    }
+
+    merged.updatedAt = new Date().toISOString();
+    groups[idx] = merged as SessionGroup;
     return groups[idx];
   }
 

@@ -45,7 +45,11 @@ export const CreateGroupSchema = SessionGroupSchema.omit({
 
 export type CreateGroup = z.infer<typeof CreateGroupSchema>;
 
-/** Schema for updating a group */
-export const UpdateGroupSchema = CreateGroupSchema.partial();
+/** Schema for updating a group (null clears a field) */
+export const UpdateGroupSchema = CreateGroupSchema.partial().extend({
+  icon: z.string().nullable().optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).nullable().optional(),
+  tags: z.array(z.string()).nullable().optional(),
+});
 
 export type UpdateGroup = z.infer<typeof UpdateGroupSchema>;

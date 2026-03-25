@@ -2,6 +2,7 @@ import { Routes, Route, Link, useLocation } from 'react-router-dom';
 import Dashboard from './pages/Dashboard';
 import ImportPage from './pages/Import';
 import ProfileEditor from './pages/ProfileEditor';
+import GroupEditor from './pages/GroupEditor';
 
 const navItems = [
   { path: '/', label: 'Dashboard' },
@@ -43,6 +44,8 @@ export default function App() {
           <Route path="/" element={<Dashboard />} />
           <Route path="/profiles/new" element={<ProfileEditor />} />
           <Route path="/profiles/:id/edit" element={<ProfileEditor />} />
+          <Route path="/groups/new" element={<GroupEditor />} />
+          <Route path="/groups/:id/edit" element={<GroupEditor />} />
           <Route path="/import" element={<ImportPage />} />
         </Routes>
       </main>

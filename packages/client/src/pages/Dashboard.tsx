@@ -27,6 +27,11 @@ export default function Dashboard() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles'] }),
   });
 
+  const deleteGroup = useMutation({
+    mutationFn: api.deleteGroup,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
+  });
+
   if (loadingProfiles || loadingGroups) {
     return <div className="text-surface-400">Loading...</div>;
   }
@@ -128,7 +133,15 @@ export default function Dashboard() {
       <section>
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-lg font-semibold">Session Groups</h2>
-          <span className="text-sm text-surface-400">{groups.length} groups</span>
+          <div className="flex items-center gap-3">
+            <span className="text-sm text-surface-400">{groups.length} groups</span>
+            <Link
+              to="/groups/new"
+              className="px-4 py-1.5 bg-green-600 hover:bg-green-500 text-sm rounded-lg font-medium transition-colors"
+            >
+              + New Group
+            </Link>
+          </div>
         </div>
 
         {groups.length === 0 ? (
@@ -167,6 +180,22 @@ export default function Dashboard() {
                     className="flex-1 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-sm rounded-lg font-medium transition-colors"
                   >
                     Launch
+                  </button>
+                  <Link
+                    to={`/groups/${group.id}/edit`}
+                    className="px-3 py-1.5 bg-surface-800 hover:bg-surface-700 text-sm rounded-lg transition-colors text-center"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    onClick={() => {
+                      if (confirm(`Delete group "${group.name}"?`)) {
+                        deleteGroup.mutate(group.id);
+                      }
+                    }}
+                    className="px-3 py-1.5 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-sm rounded-lg transition-colors"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>
