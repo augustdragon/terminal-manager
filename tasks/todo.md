@@ -1,3 +1,43 @@
+## Completed — v0.1 (2026-03-24)
+
+### Phase 1: Skeleton + Import
+- [x] TypeScript monorepo (shared types, Express server, React + Vite client)
+- [x] Config store with atomic JSON persistence, auto-detect WT settings path
+- [x] Import profiles from Windows Terminal settings.json
+- [x] Health endpoint, structured logging, rate limiting, error handling
+
+### Phase 2: Profile CRUD + Dashboard
+- [x] Profile editor with all WT visual properties (color scheme, tab color, font, opacity, acrylic, background image)
+- [x] 9 built-in WT color schemes served from API
+- [x] Shell picker dropdown (auto-detected + common shells)
+- [x] Live terminal preview in profile editor
+- [x] Startup command per profile (auto-detects shell type, bakes into WT commandline)
+- [x] Native Windows browse dialogs for directory, icon, and background image fields
+- [x] Color picker (react-colorful) for tab color and group color
+
+### Phase 3: Launch
+- [x] Auto-sync profiles to WT settings.json on save and launch
+- [x] Backup WT settings before sync (keeps last 5)
+- [x] One-click launch from dashboard
+- [x] Synced profiles appear natively in WT dropdown
+
+### Phase 4: Session Groups
+- [x] Group editor with tab/pane layout builder
+- [x] Profile selector per pane, split direction controls (H/V)
+- [x] Live wt.exe command preview
+- [x] Multi-tab workspace launch with one click
+- [x] First-tab title workaround (WT CLI limitation)
+
+### Phase 5: Sync + Polish
+- [x] Dashboard: search/filter, grid/list view toggle, compact cards, launch toasts
+- [x] Sync status endpoint with drift detection
+- [x] Settings page with Import, Push, and Export/Import config sections
+- [x] Profile and group clone
+- [x] Drag-to-reorder with @dnd-kit
+- [x] Config export/import (portable JSON file)
+
+---
+
 ## Roadmap
 
 ### v0.2 — Polish & Daily Driver (target: April 2026)
