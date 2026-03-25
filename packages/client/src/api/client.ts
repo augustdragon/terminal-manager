@@ -58,6 +58,10 @@ export const api = {
   exportConfig: () => request<any>('/settings/export'),
   importConfig: (data: any) => request<any>('/settings/import', { method: 'POST', body: JSON.stringify(data) }),
 
+  // Browse (native Windows dialogs)
+  browseDirectory: (initialDirectory?: string) => request<{ path: string | null }>('/browse/directory', { method: 'POST', body: JSON.stringify({ initialDirectory }) }),
+  browseFile: (options?: { initialDirectory?: string; filter?: string; title?: string }) => request<{ path: string | null }>('/browse/file', { method: 'POST', body: JSON.stringify(options || {}) }),
+
   // Health
   health: () => request<any>('/health'),
 };

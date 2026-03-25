@@ -14,6 +14,7 @@ import { launchRouter } from './routes/launch.js';
 import { shellsRouter } from './routes/shells.js';
 import { syncRouter } from './routes/sync.js';
 import { settingsRouter } from './routes/settings.js';
+import { browseRouter } from './routes/browse.js';
 import { ConfigStore } from './services/config-store.js';
 import { WTSettingsService } from './services/wt-settings.js';
 import { SyncService } from './services/sync.js';
@@ -57,6 +58,7 @@ app.use('/api/launch', launchRouter);
 app.use('/api/shells', shellsRouter);
 app.use('/api/sync', syncRouter);
 app.use('/api/settings', settingsRouter);
+app.use('/api/browse', browseRouter);
 
 // Error handler (must be last)
 app.use(errorHandler);

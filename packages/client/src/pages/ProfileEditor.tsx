@@ -9,6 +9,7 @@ import SliderField from '../components/SliderField';
 import ToggleField from '../components/ToggleField';
 import ProfilePreview from '../components/ProfilePreview';
 import ShellPicker from '../components/ShellPicker';
+import BrowseButton from '../components/BrowseButton';
 
 interface ProfileForm {
   name: string;
@@ -174,13 +175,22 @@ export default function ProfileEditor() {
               value={form.commandline}
               onChange={(v) => update('commandline', v)}
             />
-            <FormField
-              label="Starting Directory"
-              value={form.startingDirectory}
-              onChange={(v) => update('startingDirectory', v)}
-              placeholder="C:\projects\my-app"
-              mono
-            />
+            <div className="flex gap-2 items-end">
+              <div className="flex-1">
+                <FormField
+                  label="Starting Directory"
+                  value={form.startingDirectory}
+                  onChange={(v) => update('startingDirectory', v)}
+                  placeholder="C:\projects\my-app"
+                  mono
+                />
+              </div>
+              <BrowseButton
+                type="directory"
+                onSelect={(path) => update('startingDirectory', path)}
+                initialDirectory={form.startingDirectory}
+              />
+            </div>
             <FormField
               label="Startup Command"
               value={form.startupCommand}
@@ -189,13 +199,24 @@ export default function ProfileEditor() {
               mono
               helpText="Runs automatically when the session starts — shell stays open after"
             />
-            <FormField
-              label="Icon"
-              value={form.icon}
-              onChange={(v) => update('icon', v)}
-              placeholder="Path to .ico/.png or emoji"
-              helpText="Supports file paths, URLs, or emoji characters"
-            />
+            <div className="flex gap-2 items-end">
+              <div className="flex-1">
+                <FormField
+                  label="Icon"
+                  value={form.icon}
+                  onChange={(v) => update('icon', v)}
+                  placeholder="Path to .ico/.png or emoji"
+                  helpText="Supports file paths, URLs, or emoji characters"
+                />
+              </div>
+              <BrowseButton
+                type="file"
+                onSelect={(path) => update('icon', path)}
+                initialDirectory={form.icon ? undefined : undefined}
+                filter="Icon Files (*.ico;*.png;*.jpg)|*.ico;*.png;*.jpg|All Files (*.*)|*.*"
+                title="Select an icon"
+              />
+            </div>
           </section>
 
           {/* Appearance */}
@@ -250,14 +271,24 @@ export default function ProfileEditor() {
           {/* Background Image */}
           <section className="bg-surface-900 border border-surface-800 rounded-xl p-6 space-y-5">
             <h3 className="text-sm font-semibold text-surface-300 uppercase tracking-wider">Background Image</h3>
-            <FormField
-              label="Image Path"
-              value={form.backgroundImage}
-              onChange={(v) => update('backgroundImage', v)}
-              placeholder="C:\images\background.png"
-              mono
-              helpText='Absolute path to .jpg, .png, or .gif — or "desktopWallpaper"'
-            />
+            <div className="flex gap-2 items-end">
+              <div className="flex-1">
+                <FormField
+                  label="Image Path"
+                  value={form.backgroundImage}
+                  onChange={(v) => update('backgroundImage', v)}
+                  placeholder="C:\images\background.png"
+                  mono
+                  helpText='Absolute path to .jpg, .png, or .gif — or "desktopWallpaper"'
+                />
+              </div>
+              <BrowseButton
+                type="file"
+                onSelect={(path) => update('backgroundImage', path)}
+                filter="Images (*.png;*.jpg;*.gif)|*.png;*.jpg;*.gif|All Files (*.*)|*.*"
+                title="Select a background image"
+              />
+            </div>
             {form.backgroundImage && (
               <SliderField
                 label="Image Opacity"
