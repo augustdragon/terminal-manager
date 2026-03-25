@@ -3,10 +3,12 @@ import Dashboard from './pages/Dashboard';
 import ImportPage from './pages/Import';
 import ProfileEditor from './pages/ProfileEditor';
 import GroupEditor from './pages/GroupEditor';
+import Settings from './pages/Settings';
 
 const navItems = [
   { path: '/', label: 'Dashboard' },
   { path: '/import', label: 'Import' },
+  { path: '/settings', label: 'Settings' },
 ];
 
 export default function App() {
@@ -47,6 +49,7 @@ export default function App() {
           <Route path="/groups/new" element={<GroupEditor />} />
           <Route path="/groups/:id/edit" element={<GroupEditor />} />
           <Route path="/import" element={<ImportPage />} />
+          <Route path="/settings" element={<Settings />} />
         </Routes>
       </main>
     </div>

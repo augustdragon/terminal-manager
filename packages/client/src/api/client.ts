@@ -45,6 +45,13 @@ export const api = {
   // Shells
   getShells: () => request<any[]>('/shells'),
 
+  // Sync
+  syncAll: () => request<any>('/sync', { method: 'POST' }),
+  getSyncStatus: () => request<any>('/sync/status'),
+
+  // Settings
+  getSettings: () => request<any>('/settings'),
+
   // Health
   health: () => request<any>('/health'),
 };
