@@ -139,64 +139,61 @@ export default function Dashboard() {
             <p className="text-sm">No profiles match "{search}"</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {filteredProfiles.map((profile: any) => (
               <div
                 key={profile.id}
-                className="bg-surface-900 border border-surface-800 rounded-xl p-5 hover:border-surface-600 transition-colors group"
+                className="bg-surface-900 border border-surface-800 rounded-lg px-4 py-3 hover:border-surface-600 transition-colors group"
                 style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
               >
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl">{profile.icon || '\u2B1B'}</span>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium">{profile.name}</h3>
-                        {profile.wtGuid && (
-                          <span className="w-2 h-2 rounded-full bg-green-500 shrink-0" title="Synced to Windows Terminal" />
-                        )}
-                      </div>
-                      {profile.startingDirectory && (
-                        <p className="text-xs text-surface-400 mt-0.5 font-mono">
-                          {profile.startingDirectory}
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                <div className="flex items-center gap-2.5 mb-1.5">
+                  <span className="text-lg shrink-0">{profile.icon || '\u2B1B'}</span>
+                  <h3 className="font-medium text-sm truncate">{profile.name}</h3>
+                  {profile.wtGuid && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0 ml-auto" title="Synced to WT" />
+                  )}
                 </div>
 
-                {profile.colorScheme && (
-                  <span className="inline-block text-xs px-2 py-0.5 bg-surface-800 text-surface-400 rounded-full mb-2">
-                    {profile.colorScheme}
-                  </span>
-                )}
-
-                {profile.commandline && (
-                  <p className="text-xs text-surface-500 font-mono truncate mb-2" title={profile.commandline}>
-                    $ {profile.commandline}
-                  </p>
+                {(profile.startingDirectory || profile.colorScheme || profile.startupCommand) && (
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
+                    {profile.startingDirectory && (
+                      <span className="text-xs text-surface-400 font-mono truncate" title={profile.startingDirectory}>
+                        {profile.startingDirectory.replace(/^.*[/\\]/, '')}
+                      </span>
+                    )}
+                    {profile.colorScheme && (
+                      <span className="text-xs px-1.5 py-0 bg-surface-800 text-surface-500 rounded">
+                        {profile.colorScheme}
+                      </span>
+                    )}
+                    {profile.startupCommand && (
+                      <span className="text-xs text-surface-500 font-mono truncate" title={profile.startupCommand}>
+                        $ {profile.startupCommand}
+                      </span>
+                    )}
+                  </div>
                 )}
 
                 {profile.tags && profile.tags.length > 0 && (
-                  <div className="flex flex-wrap gap-1 mb-3">
+                  <div className="flex flex-wrap gap-1 mb-1.5">
                     {profile.tags.map((tag: string) => (
-                      <span key={tag} className="text-xs px-2 py-0.5 bg-surface-800 text-surface-400 rounded-full">
+                      <span key={tag} className="text-xs px-1.5 bg-surface-800 text-surface-500 rounded">
                         {tag}
                       </span>
                     ))}
                   </div>
                 )}
 
-                <div className="flex gap-2 mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                   <button
                     onClick={() => launchProfile.mutate(profile.id)}
-                    className="flex-1 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-sm rounded-lg font-medium transition-colors"
+                    className="flex-1 px-2 py-1 bg-blue-600 hover:bg-blue-500 text-xs rounded font-medium transition-colors"
                   >
                     Launch
                   </button>
                   <Link
                     to={`/profiles/${profile.id}/edit`}
-                    className="px-3 py-1.5 bg-surface-800 hover:bg-surface-700 text-sm rounded-lg transition-colors text-center"
+                    className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors text-center"
                   >
                     Edit
                   </Link>
@@ -206,7 +203,7 @@ export default function Dashboard() {
                         deleteProfile.mutate(profile.id);
                       }
                     }}
-                    className="px-3 py-1.5 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-sm rounded-lg transition-colors"
+                    className="px-2 py-1 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-xs rounded transition-colors"
                   >
                     Delete
                   </button>
@@ -245,59 +242,42 @@ export default function Dashboard() {
             <p className="text-sm">No groups match "{search}"</p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
             {filteredGroups.map((group: any) => {
-              const tabSummaries = (group.tabs || []).map((tab: any) => {
-                const panes = tab.panes || [];
-                const profileNames = panes
-                  .map((pane: any) => profileMap.get(pane.profileId) || 'Unknown')
-                  .join(' / ');
-                return { profileNames, paneCount: panes.length };
+              const tabNames = (group.tabs || []).map((tab: any) => {
+                const firstName = profileMap.get(tab.panes?.[0]?.profileId) || '?';
+                return tab.panes?.length > 1 ? `${firstName}+${tab.panes.length - 1}` : firstName;
               });
-              const totalTabs = tabSummaries.length;
-              const totalSplits = tabSummaries.filter((t: any) => t.paneCount > 1).length;
+              const totalTabs = tabNames.length;
 
               return (
                 <div
                   key={group.id}
-                  className="bg-surface-900 border border-surface-800 rounded-xl p-5 hover:border-surface-600 transition-colors group"
+                  className="bg-surface-900 border border-surface-800 rounded-lg px-4 py-3 hover:border-surface-600 transition-colors group"
                   style={group.color ? { borderLeftWidth: '3px', borderLeftColor: group.color } : undefined}
                 >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-3">
-                      <span className="text-2xl">{group.icon || '\uD83D\uDCC1'}</span>
-                      <div>
-                        <h3 className="font-medium">{group.name}</h3>
-                        <p className="text-xs text-surface-400 mt-0.5">
-                          {totalTabs} tab{totalTabs !== 1 ? 's' : ''}
-                          {totalSplits > 0 && ` (${totalSplits} split${totalSplits !== 1 ? 's' : ''})`}
-                        </p>
-                      </div>
-                    </div>
-                    {group.color && (
-                      <div
-                        className="w-3 h-3 rounded-full shrink-0"
-                        style={{ backgroundColor: group.color }}
-                      />
-                    )}
+                  <div className="flex items-center gap-2.5 mb-1.5">
+                    <span className="text-lg shrink-0">{group.icon || '\uD83D\uDCC1'}</span>
+                    <h3 className="font-medium text-sm truncate">{group.name}</h3>
+                    <span className="text-xs text-surface-500 shrink-0 ml-auto">
+                      {totalTabs} tab{totalTabs !== 1 ? 's' : ''}
+                    </span>
                   </div>
 
-                  {tabSummaries.length > 0 && (
-                    <p className="text-xs text-surface-500 mb-3 truncate" title={tabSummaries.map((t: any) => t.profileNames).join(' \u2192 ')}>
-                      {tabSummaries.map((t: any) => t.profileNames).join(' \u2192 ')}
-                    </p>
-                  )}
+                  <p className="text-xs text-surface-500 truncate mb-1.5" title={tabNames.join(' → ')}>
+                    {tabNames.join(' → ')}
+                  </p>
 
-                  <div className="flex gap-2 mt-auto opacity-0 group-hover:opacity-100 transition-opacity">
+                  <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <button
                       onClick={() => launchGroup.mutate(group.id)}
-                      className="flex-1 px-3 py-1.5 bg-green-600 hover:bg-green-500 text-sm rounded-lg font-medium transition-colors"
+                      className="flex-1 px-2 py-1 bg-green-600 hover:bg-green-500 text-xs rounded font-medium transition-colors"
                     >
                       Launch
                     </button>
                     <Link
                       to={`/groups/${group.id}/edit`}
-                      className="px-3 py-1.5 bg-surface-800 hover:bg-surface-700 text-sm rounded-lg transition-colors text-center"
+                      className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors text-center"
                     >
                       Edit
                     </Link>
@@ -307,7 +287,7 @@ export default function Dashboard() {
                           deleteGroup.mutate(group.id);
                         }
                       }}
-                      className="px-3 py-1.5 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-sm rounded-lg transition-colors"
+                      className="px-2 py-1 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-xs rounded transition-colors"
                     >
                       Delete
                     </button>
