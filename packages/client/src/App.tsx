@@ -7,7 +7,6 @@ import Settings from './pages/Settings';
 
 const navItems = [
   { path: '/', label: 'Dashboard' },
-  { path: '/import', label: 'Import' },
   { path: '/settings', label: 'Settings' },
 ];
 

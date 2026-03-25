@@ -12,16 +12,18 @@ importRouter.get('/wt-profiles', async (req, res, next) => {
     const wtSettings = req.app.locals.wtSettings as WTSettingsService;
     const configStore = req.app.locals.configStore as ConfigStore;
     const wtProfiles = await wtSettings.getProfiles();
-    const existingImports = new Set(
+
+    // Build a set of WT GUIDs that Terminal Manager already knows about,
+    // either imported from WT (importedFrom) or created in TM and synced (wtGuid)
+    const knownGuids = new Set(
       configStore.getProfiles()
-        .filter((p) => p.importedFrom)
-        .map((p) => p.importedFrom)
+        .flatMap((p) => [p.importedFrom, p.wtGuid].filter(Boolean))
     );
 
-    const result = wtProfiles.map((p) => ({
-      ...p,
-      alreadyImported: existingImports.has(p.guid),
-    }));
+    // Only show WT profiles that TM doesn't manage
+    const result = wtProfiles
+      .filter((p) => !knownGuids.has(p.guid))
+      .map((p) => ({ ...p, alreadyImported: false }));
 
     res.json(result);
   } catch (err) {

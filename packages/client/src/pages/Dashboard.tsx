@@ -52,12 +52,6 @@ export default function Dashboard() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groups'] }),
   });
 
-  const syncAll = useMutation({
-    mutationFn: api.syncAll,
-    onSuccess: () => showToast('Synced to Windows Terminal', 'success'),
-    onError: (err: Error) => showToast(`Sync failed: ${err.message}`, 'error'),
-  });
-
   // Build a profile lookup for group tab resolution
   const profileMap = new Map<string, string>();
   profiles.forEach((p: any) => {
@@ -97,32 +91,23 @@ export default function Dashboard() {
         ))}
       </div>
 
-      {/* Search + Sync bar */}
-      <div className="flex items-center gap-4">
-        <div className="flex-1 relative">
-          <input
-            type="text"
-            placeholder="Search profiles and groups by name or tag..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full bg-surface-900 border border-surface-700 rounded-lg px-4 py-2.5 text-sm text-white placeholder-surface-500 focus:outline-none focus:border-blue-500 transition-colors"
-          />
-          {search && (
-            <button
-              onClick={() => setSearch('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-500 hover:text-white text-sm"
-            >
-              Clear
-            </button>
-          )}
-        </div>
-        <button
-          onClick={() => syncAll.mutate()}
-          disabled={syncAll.isPending}
-          className="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 disabled:bg-purple-800 disabled:text-surface-400 text-sm rounded-lg font-medium transition-colors whitespace-nowrap"
-        >
-          {syncAll.isPending ? 'Syncing...' : 'Sync to WT'}
-        </button>
+      {/* Search bar */}
+      <div className="relative">
+        <input
+          type="text"
+          placeholder="Search profiles and groups by name or tag..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="w-full bg-surface-900 border border-surface-700 rounded-lg px-4 py-2.5 text-sm text-white placeholder-surface-500 focus:outline-none focus:border-blue-500 transition-colors"
+        />
+        {search && (
+          <button
+            onClick={() => setSearch('')}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-surface-500 hover:text-white text-sm"
+          >
+            Clear
+          </button>
+        )}
       </div>
 
       {/* Profiles Section */}
