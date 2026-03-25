@@ -63,9 +63,33 @@ launchRouter.post('/group/:id', async (req, res, next) => {
       }
     }
 
+    // Workaround: WT doesn't reliably apply --title on the first tab via CLI.
+    // If the first tab has an explicit title, set tabTitle directly on the
+    // WT profile in settings.json before launching, then clear it after.
+    const firstTab = group.tabs[0];
+    const firstPaneProfile = firstTab ? configStore.getProfile(firstTab.panes[0]?.profileId) : null;
+    const needsTitleWorkaround = firstTab?.title && firstPaneProfile?.wtGuid;
+
+    if (needsTitleWorkaround) {
+      await syncService.setTabTitle(firstPaneProfile!.wtGuid!, firstTab.title!);
+    }
+
     const profiles = configStore.getProfiles();
     const command = buildGroupLaunchCommand(group, profiles);
     launchCommand(command, logger);
+
+    // Clear the temporary tabTitle after a brief delay to let WT read it
+    if (needsTitleWorkaround) {
+      setTimeout(async () => {
+        try {
+          await syncService.clearTabTitle(firstPaneProfile!.wtGuid!);
+          logger.debug({ profile: firstPaneProfile!.name }, 'Cleared temporary tabTitle');
+        } catch (err) {
+          logger.warn({ err }, 'Failed to clear temporary tabTitle');
+        }
+      }, 3000);
+    }
+
     res.json({ launched: true, command });
   } catch (err) {
     next(err);

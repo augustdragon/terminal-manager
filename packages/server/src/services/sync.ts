@@ -113,6 +113,46 @@ export class SyncService {
     return { synced, errors };
   }
 
+  /**
+   * Temporarily set tabTitle and suppressApplicationTitle on a WT profile.
+   * Used before group launches so the first tab's --title flag sticks.
+   * Call clearTabTitle() after launching to remove the override.
+   */
+  async setTabTitle(wtGuid: string, title: string): Promise<void> {
+    const wtPath = this.configStore.getConfig().settings.wtSettingsPath;
+    const raw = await fs.readFile(wtPath, 'utf-8');
+    const settings = JSON.parse(raw) as WTSettings;
+
+    const profile = settings.profiles.list.find((p) => p.guid === wtGuid);
+    if (!profile) return;
+
+    (profile as Record<string, unknown>).tabTitle = title;
+    (profile as Record<string, unknown>).suppressApplicationTitle = true;
+
+    const tmpPath = wtPath + '.tmp';
+    await fs.writeFile(tmpPath, JSON.stringify(settings, null, 4), 'utf-8');
+    await fs.rename(tmpPath, wtPath);
+  }
+
+  /**
+   * Remove temporary tabTitle/suppressApplicationTitle from a WT profile.
+   */
+  async clearTabTitle(wtGuid: string): Promise<void> {
+    const wtPath = this.configStore.getConfig().settings.wtSettingsPath;
+    const raw = await fs.readFile(wtPath, 'utf-8');
+    const settings = JSON.parse(raw) as WTSettings;
+
+    const profile = settings.profiles.list.find((p) => p.guid === wtGuid);
+    if (!profile) return;
+
+    delete (profile as Record<string, unknown>).tabTitle;
+    delete (profile as Record<string, unknown>).suppressApplicationTitle;
+
+    const tmpPath = wtPath + '.tmp';
+    await fs.writeFile(tmpPath, JSON.stringify(settings, null, 4), 'utf-8');
+    await fs.rename(tmpPath, wtPath);
+  }
+
   /** Check if a profile has properties that can only be applied via settings.json */
   static needsSync(profile: TMProfile): boolean {
     return !!(
@@ -130,7 +170,7 @@ export class SyncService {
   private static readonly MANAGED_FIELDS = new Set([
     'name', 'commandline', 'startingDirectory', 'icon', 'colorScheme',
     'tabColor', 'backgroundImage', 'backgroundImageOpacity', 'font',
-    'opacity', 'useAcrylic',
+    'opacity', 'useAcrylic', 'suppressApplicationTitle',
   ]);
 
   private toWTProfile(tm: TMProfile, base: Partial<WTProfile>): WTProfile {
@@ -159,6 +199,13 @@ export class SyncService {
     if (tm.font) wt.font = tm.font;
     if (tm.opacity != null) wt.opacity = tm.opacity;
     if (tm.useAcrylic != null) wt.useAcrylic = tm.useAcrylic;
+
+    // Profiles with a startup command need suppressApplicationTitle in the
+    // WT profile itself (not just the CLI flag) to prevent the startup
+    // process from overriding the tab title set by --title during group launches
+    if (tm.startupCommand) {
+      (wt as Record<string, unknown>).suppressApplicationTitle = true;
+    }
 
     return wt;
   }
