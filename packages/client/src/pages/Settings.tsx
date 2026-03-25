@@ -238,6 +238,69 @@ export default function Settings() {
           </details>
         )}
       </section>
+
+      {/* ── Export / Import Config ── */}
+      <section className="bg-surface-900 border border-surface-800 rounded-xl p-6 space-y-4">
+        <div>
+          <h3 className="text-sm font-semibold text-surface-300 uppercase tracking-wider">Export / Import Configuration</h3>
+          <p className="text-sm text-surface-500 mt-2">
+            Export your Terminal Manager profiles and session groups as a portable JSON file.
+            Use this to back up your configuration or transfer it to another machine.
+            The export does not include Windows Terminal settings — only Terminal Manager data.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            onClick={async () => {
+              try {
+                const data = await api.exportConfig();
+                const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'terminal-manager-config.json';
+                a.click();
+                URL.revokeObjectURL(url);
+              } catch {
+                // silently fail — browser will show download
+              }
+            }}
+            className="px-5 py-2 bg-surface-700 hover:bg-surface-600 text-sm rounded-lg font-medium transition-colors"
+          >
+            Export Config
+          </button>
+
+          <label className="px-5 py-2 bg-surface-700 hover:bg-surface-600 text-sm rounded-lg font-medium transition-colors cursor-pointer">
+            Import Config
+            <input
+              type="file"
+              accept=".json"
+              className="hidden"
+              onChange={async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                  const text = await file.text();
+                  const data = JSON.parse(text);
+                  const result = await api.importConfig(data);
+                  setImportResult(`Imported ${result.profilesAdded} profile(s) and ${result.groupsAdded} group(s)`);
+                  queryClient.invalidateQueries({ queryKey: ['profiles'] });
+                  queryClient.invalidateQueries({ queryKey: ['groups'] });
+                } catch (err) {
+                  setImportResult(`Import failed: ${(err as Error).message}`);
+                }
+                e.target.value = '';
+              }}
+            />
+          </label>
+        </div>
+
+        <p className="text-sm text-surface-500">
+          Importing merges new profiles and groups into your existing configuration.
+          Duplicates (matched by ID) are skipped — your existing data is never overwritten.
+        </p>
+      </section>
     </div>
   );
 }

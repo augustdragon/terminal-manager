@@ -11,6 +11,58 @@ groupsRouter.get('/', (req, res) => {
   res.json(configStore.getGroups());
 });
 
+groupsRouter.put('/reorder', async (req, res, next) => {
+  try {
+    const { ids } = req.body as { ids: string[] };
+    if (!Array.isArray(ids)) {
+      res.status(400).json({ error: 'ids must be an array of strings' });
+      return;
+    }
+
+    const configStore = req.app.locals.configStore as ConfigStore;
+    const groups = configStore.getGroups();
+
+    for (let i = 0; i < ids.length; i++) {
+      const group = groups.find((g) => g.id === ids[i]);
+      if (group) {
+        (group as any).sortOrder = i;
+        group.updatedAt = new Date().toISOString();
+      }
+    }
+
+    await configStore.save();
+    res.json({ reordered: ids.length });
+  } catch (err) {
+    next(err);
+  }
+});
+
+groupsRouter.post('/:id/clone', async (req, res, next) => {
+  try {
+    const configStore = req.app.locals.configStore as ConfigStore;
+    const source = configStore.getGroup(req.params.id);
+    if (!source) {
+      res.status(404).json({ error: 'Group not found' });
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const cloned = {
+      ...source,
+      id: nanoid(),
+      name: `${source.name} (Copy)`,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    configStore.addGroup(cloned);
+    await configStore.save();
+    res.status(201).json(cloned);
+  } catch (err) {
+    next(err);
+  }
+});
+
 groupsRouter.get('/:id', (req, res) => {
   const configStore = req.app.locals.configStore as ConfigStore;
   const group = configStore.getGroup(req.params.id);

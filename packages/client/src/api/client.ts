@@ -22,6 +22,8 @@ export const api = {
   createProfile: (data: any) => request<any>('/profiles', { method: 'POST', body: JSON.stringify(data) }),
   updateProfile: (id: string, data: any) => request<any>(`/profiles/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteProfile: (id: string) => request<void>(`/profiles/${id}`, { method: 'DELETE' }),
+  cloneProfile: (id: string) => request<any>(`/profiles/${id}/clone`, { method: 'POST' }),
+  reorderProfiles: (ids: string[]) => request<any>('/profiles/reorder', { method: 'PUT', body: JSON.stringify({ ids }) }),
 
   // Groups
   getGroups: () => request<any[]>('/groups'),
@@ -29,6 +31,8 @@ export const api = {
   createGroup: (data: any) => request<any>('/groups', { method: 'POST', body: JSON.stringify(data) }),
   updateGroup: (id: string, data: any) => request<any>(`/groups/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
   deleteGroup: (id: string) => request<void>(`/groups/${id}`, { method: 'DELETE' }),
+  cloneGroup: (id: string) => request<any>(`/groups/${id}/clone`, { method: 'POST' }),
+  reorderGroups: (ids: string[]) => request<any>('/groups/reorder', { method: 'PUT', body: JSON.stringify({ ids }) }),
 
   // Import
   getWTProfiles: () => request<any[]>('/import/wt-profiles'),
@@ -51,6 +55,8 @@ export const api = {
 
   // Settings
   getSettings: () => request<any>('/settings'),
+  exportConfig: () => request<any>('/settings/export'),
+  importConfig: (data: any) => request<any>('/settings/import', { method: 'POST', body: JSON.stringify(data) }),
 
   // Health
   health: () => request<any>('/health'),
