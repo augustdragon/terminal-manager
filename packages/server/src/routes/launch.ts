@@ -78,17 +78,9 @@ launchRouter.post('/group/:id', async (req, res, next) => {
     const command = buildGroupLaunchCommand(group, profiles);
     launchCommand(command, logger);
 
-    // Clear the temporary tabTitle after a brief delay to let WT read it
-    if (needsTitleWorkaround) {
-      setTimeout(async () => {
-        try {
-          await syncService.clearTabTitle(firstPaneProfile!.wtGuid!);
-          logger.debug({ profile: firstPaneProfile!.name }, 'Cleared temporary tabTitle');
-        } catch (err) {
-          logger.warn({ err }, 'Failed to clear temporary tabTitle');
-        }
-      }, 3000);
-    }
+    // Don't clear tabTitle here — WT hot-reloads settings.json, so removing
+    // it would revert the tab title while the session is still running.
+    // The tabTitle gets overwritten on the next sync or group launch.
 
     res.json({ launched: true, command });
   } catch (err) {

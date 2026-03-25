@@ -170,7 +170,7 @@ export class SyncService {
   private static readonly MANAGED_FIELDS = new Set([
     'name', 'commandline', 'startingDirectory', 'icon', 'colorScheme',
     'tabColor', 'backgroundImage', 'backgroundImageOpacity', 'font',
-    'opacity', 'useAcrylic', 'suppressApplicationTitle',
+    'opacity', 'useAcrylic', 'suppressApplicationTitle', 'tabTitle',
   ]);
 
   private toWTProfile(tm: TMProfile, base: Partial<WTProfile>): WTProfile {
