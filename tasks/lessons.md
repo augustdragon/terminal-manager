@@ -31,3 +31,7 @@
 ### Express route ordering matters for parameterized routes
 **What happened:** PUT `/reorder` was initially placed after `/:id`, so Express matched "reorder" as an ID parameter.
 **Rule:** Static routes (like `/reorder`) must be defined before parameterized routes (like `/:id`).
+
+### Drift detection must use the same transform as the sync writer
+**What happened:** The sync status endpoint compared raw `tm.commandline` against `wt.commandline`, but the sync service bakes `startupCommand` into the commandline before writing to WT. Every profile with a startup command showed as permanently "drifted" even right after a push.
+**Rule:** When comparing source-of-truth values against synced output, apply the same transformations the sync writer uses. Don't compare raw input against transformed output.

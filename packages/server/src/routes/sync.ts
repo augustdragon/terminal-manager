@@ -3,6 +3,7 @@ import type { SyncService } from '../services/sync.js';
 import type { ConfigStore } from '../services/config-store.js';
 import type { WTSettingsService } from '../services/wt-settings.js';
 import type { TMProfile, WTProfile } from '@terminal-manager/shared';
+import { buildCommandlineWithStartup } from '../services/sync.js';
 
 export const syncRouter = Router();
 
@@ -68,7 +69,11 @@ syncRouter.get('/status', async (req, res, next) => {
 
       const driftedFields: string[] = [];
       for (const field of DRIFT_FIELDS) {
-        const tmVal = (tm as Record<string, unknown>)[field] ?? undefined;
+        let tmVal = (tm as Record<string, unknown>)[field] ?? undefined;
+        // For commandline, compute the effective value the sync would write
+        if (field === 'commandline' && tm.startupCommand) {
+          tmVal = buildCommandlineWithStartup(tm.commandline, tm.startupCommand);
+        }
         const wtVal = (wt as Record<string, unknown>)[field] ?? undefined;
         if (tmVal !== wtVal) {
           driftedFields.push(field);

@@ -22,7 +22,7 @@ function detectShellType(commandline?: string): 'powershell' | 'cmd' | 'bash' | 
  * Build a commandline that starts the shell and runs a startup command.
  * The shell stays open after the command executes.
  */
-function buildCommandlineWithStartup(baseCommandline: string | undefined, startupCommand: string): string {
+export function buildCommandlineWithStartup(baseCommandline: string | undefined, startupCommand: string): string {
   const shell = detectShellType(baseCommandline);
   const base = baseCommandline || 'powershell.exe';
 

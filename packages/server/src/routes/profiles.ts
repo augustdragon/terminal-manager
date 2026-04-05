@@ -94,10 +94,16 @@ profilesRouter.post('/', async (req, res, next) => {
     }
 
     const configStore = req.app.locals.configStore as ConfigStore;
+    const syncService = req.app.locals.syncService as SyncService;
     const now = new Date().toISOString();
-    const profile = { ...result.data, id: nanoid(), createdAt: now, updatedAt: now };
+    let profile = { ...result.data, id: nanoid(), createdAt: now, updatedAt: now };
     configStore.addProfile(profile);
     await configStore.save();
+
+    // Sync to WT settings.json eagerly so the profile is loaded
+    // by the time the user clicks Launch (avoids first-launch race)
+    profile = await syncService.syncProfile(profile);
+
     res.status(201).json(profile);
   } catch (err) {
     next(err);
@@ -120,11 +126,9 @@ profilesRouter.put('/:id', async (req, res, next) => {
     }
     await configStore.save();
 
-    // Re-sync to WT settings.json if this profile has been synced before
-    if (updated.wtGuid) {
-      const syncService = req.app.locals.syncService as SyncService;
-      await syncService.syncProfile(updated);
-    }
+    // Re-sync to WT settings.json so changes are loaded before next launch
+    const syncService = req.app.locals.syncService as SyncService;
+    await syncService.syncProfile(updated);
 
     res.json(updated);
   } catch (err) {
