@@ -280,11 +280,11 @@ export default function Dashboard() {
                   {filteredProfiles.map((profile: any) => (
                     <SortableItem key={profile.id} id={profile.id}>
                       <div
-                        className="bg-surface-800 border border-surface-700 rounded-lg overflow-hidden hover:border-surface-500 transition-colors group min-h-[120px] flex flex-col"
+                        className="bg-surface-800 border border-surface-700 rounded-lg overflow-hidden hover:border-surface-500 transition-colors group h-[120px] relative"
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
                         <div
-                          className="flex items-center gap-2.5 px-4 py-2.5 -mx-px -mt-px rounded-t-lg"
+                          className="flex items-center gap-2 px-4 py-2 -mx-px -mt-px rounded-t-lg"
                           style={{ backgroundColor: profile.tabColor ? `${profile.tabColor}30` : 'rgb(15 23 42 / 0.6)' }}
                         >
                           <button
@@ -296,85 +296,75 @@ export default function Dashboard() {
                           </button>
                           {profile.icon && <ProfileIcon icon={profile.icon} />}
                           <h3 className="font-medium text-sm truncate">{profile.name}</h3>
-                          {profile.wtGuid && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0 ml-auto" title="Synced to WT" />
-                          )}
-                        </div>
-                        <div className="px-4 py-2.5 flex flex-col flex-1">
-
-                        {(profile.startingDirectory || profile.colorScheme || profile.startupCommand) && (
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
-                            {profile.startingDirectory && (
-                              <span className="text-xs text-surface-400 font-mono truncate" title={profile.startingDirectory}>
-                                {profile.startingDirectory.replace(/^.*[/\\]/, '')}
-                              </span>
-                            )}
-                            {profile.colorScheme && (
-                              <span className="text-xs px-1.5 py-0 bg-surface-800 text-surface-500 rounded">
-                                {profile.colorScheme}
-                              </span>
-                            )}
-                            {profile.startupCommand && (
-                              <span className="text-xs text-surface-500 font-mono truncate" title={profile.startupCommand}>
-                                $ {profile.startupCommand}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        {profile.tags && profile.tags.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mb-1.5">
-                            {profile.tags.map((tag: string) => (
-                              <span key={tag} className="text-xs px-1.5 bg-surface-800 text-surface-500 rounded">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-
-                        {(profile.lastLaunchedAt || profile.notes) && (
-                          <div className="flex items-center gap-2 mb-1.5">
-                            {profile.lastLaunchedAt && (
-                              <span className="text-xs text-surface-600">
-                                Launched {timeAgo(profile.lastLaunchedAt)}
-                              </span>
-                            )}
-                            {profile.notes && (
-                              <span className="text-xs text-surface-600 truncate" title={profile.notes}>
-                                {'\uD83D\uDCDD'} {profile.notes}
-                              </span>
-                            )}
-                          </div>
-                        )}
-
-                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity mt-auto">
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
-                            className="flex-1 px-2 py-1 bg-blue-600 hover:bg-blue-500 text-xs rounded font-medium transition-colors"
+                            className="ml-auto px-2.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-[10px] rounded font-medium transition-colors shrink-0"
                           >
                             Launch
                           </button>
-                          <Link
-                            to={`/profiles/${profile.id}/edit`}
-                            className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors text-center"
-                          >
-                            Edit
-                          </Link>
-                          <button
-                            onClick={() => cloneProfile.mutate(profile.id)}
-                            className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors"
-                          >
-                            Clone
-                          </button>
-                          <button
-                            onClick={() => {
-                              if (confirm(`Delete "${profile.name}"?`)) {
-                                deleteProfile.mutate(profile.id);
-                              }
-                            }}
-                            className="px-2 py-1 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-xs rounded transition-colors"
-                          >
-                            Delete
+                        </div>
+                        {profile.wtGuid && (
+                          <span className="absolute bottom-1.5 left-4 w-1.5 h-1.5 rounded-full bg-green-500" title="Synced to WT" />
+                        )}
+                        <div className="flex">
+                          <div className="flex-1 min-w-0 px-4 py-2">
+                            {(profile.startingDirectory || profile.colorScheme || profile.startupCommand) && (
+                              <div className="space-y-0.5">
+                                {profile.startingDirectory && (
+                                  <div className="text-xs text-surface-400 truncate" title={profile.startingDirectory}>
+                                    {profile.startingDirectory.replace(/^.*[/\\]/, '')}
+                                  </div>
+                                )}
+                                {profile.colorScheme && (
+                                  <div className="text-xs text-surface-400">{profile.colorScheme}</div>
+                                )}
+                                {profile.startupCommand && (
+                                  <div className="text-xs text-surface-400 truncate" title={profile.startupCommand}>
+                                    $ {profile.startupCommand}
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                            {profile.tags && profile.tags.length > 0 && (
+                              <div className="flex flex-wrap gap-1 mt-1">
+                                {profile.tags.map((tag: string) => (
+                                  <span key={tag} className="text-xs px-1.5 bg-surface-900 text-surface-500 rounded">{tag}</span>
+                                ))}
+                              </div>
+                            )}
+                            {(profile.lastLaunchedAt || profile.notes) && (
+                              <div className="flex items-center gap-2 mt-1">
+                                {profile.lastLaunchedAt && (
+                                  <span className="text-xs text-surface-600">Launched {timeAgo(profile.lastLaunchedAt)}</span>
+                                )}
+                                {profile.notes && (
+                                  <span className="text-xs text-surface-600 truncate" title={profile.notes}>{'\uD83D\uDCDD'} {profile.notes}</span>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                          <div className="flex flex-col gap-0.5 px-1.5 py-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Link
+                              to={`/profiles/${profile.id}/edit`}
+                              className="px-2 py-0.5 bg-surface-700 hover:bg-surface-600 text-[10px] rounded transition-colors text-center"
+                            >
+                              Edit
+                            </Link>
+                            <button
+                              onClick={() => cloneProfile.mutate(profile.id)}
+                              className="px-2 py-0.5 bg-surface-700 hover:bg-surface-600 text-[10px] rounded transition-colors"
+                            >
+                              Clone
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`Delete "${profile.name}"?`)) {
+                                  deleteProfile.mutate(profile.id);
+                                }
+                              }}
+                              className="px-2 py-0.5 bg-surface-700 hover:bg-red-900/50 hover:text-red-400 text-[10px] rounded transition-colors"
+                            >
+                              Delete
                           </button>
                         </div>
                         </div>
