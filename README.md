@@ -46,7 +46,19 @@ Terminal Manager sits alongside Windows Terminal as a visual dashboard for organ
 
 ## Quick Start
 
-**Prerequisites:** [Node.js](https://nodejs.org/) 18 or later
+### 1. Install Node.js (if you don't have it)
+
+Terminal Manager requires Node.js 18 or later. Download the LTS installer from [nodejs.org](https://nodejs.org/) and run it — this also installs `npm`, the package manager used in the steps below.
+
+To check if Node is already installed, open a terminal and run:
+
+```bash
+node --version
+```
+
+If you see `v18.x.x` or higher, you're good. If you get an error, install Node first.
+
+### 2. Clone and run
 
 ```bash
 git clone https://github.com/augustdragon/terminal-manager.git
@@ -55,7 +67,7 @@ npm install
 npm start
 ```
 
-The server builds all packages, starts on `http://localhost:3099`, and opens your browser automatically.
+`npm install` downloads dependencies (first run only). `npm start` builds the app, starts the server on `http://localhost:3099`, and opens your browser automatically.
 
 ## Development
 
