@@ -22,8 +22,9 @@ function timeAgo(iso: string): string {
 }
 
 function ProfileIcon({ icon, size = 'text-lg' }: { icon: string; size?: string }) {
-  // Skip WT-internal URIs that can't render in a browser
+  // Skip non-renderable icon formats: WT-internal URIs, glyph refs, bare filenames
   if (/^ms-appx:|^ms-resource:|^\\u[0-9a-fA-F]/.test(icon)) return null;
+  if (/\.\w{1,5}$/.test(icon) && !/[/\\]/.test(icon)) return null;
   const isPath = /^[A-Za-z]:[/\\]/.test(icon) && /\.\w{1,5}$/.test(icon);
   if (isPath) {
     return <img src={`/api/icon?path=${encodeURIComponent(icon)}`} alt="" className={`shrink-0 ${size === 'text-lg' ? 'w-5 h-5' : 'w-4 h-4'} object-contain`} />;
