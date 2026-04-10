@@ -81,7 +81,7 @@ Upgrade order (one at a time):
 Goal: Make it reliable enough to use every day without friction.
 
 - [x] Production mode — single `npm start` serves built client, auto-opens browser
-- [x] Startup with Windows — option to run server on login (Task Scheduler or startup folder)
+- [ ] Startup with Windows — deferred until proper installer/packaging is in place
 - [x] Profile favorites / pin to top — star profiles for priority placement on dashboard
 - [x] Last launched timestamp — track usage, enable sort-by-recent
 - [x] Duplicate detection — warn when creating a profile with same name/directory as existing

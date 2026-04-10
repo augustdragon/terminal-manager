@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
-import ToggleField from '../components/ToggleField';
 
 interface WTProfileRow {
   guid: string;
@@ -20,16 +19,6 @@ export default function Settings() {
   const { data: wtProfiles = [], isLoading: loadingWT } = useQuery<WTProfileRow[]>({
     queryKey: ['wt-profiles'],
     queryFn: api.getWTProfiles,
-  });
-
-  const { data: startupStatus } = useQuery({
-    queryKey: ['startup'],
-    queryFn: api.getStartupStatus,
-  });
-
-  const startupMutation = useMutation({
-    mutationFn: (enabled: boolean) => api.setStartup(enabled),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['startup'] }),
   });
 
   // Import state
@@ -109,22 +98,6 @@ export default function Settings() {
             <span className="text-green-400">{syncStatus.inSync} synced</span>
             {syncStatus.drifted > 0 && <span className="text-yellow-400">{syncStatus.drifted} drifted</span>}
             {syncStatus.notInWT > 0 && <span className="text-red-400">{syncStatus.notInWT} missing from WT</span>}
-          </div>
-        )}
-      </section>
-
-      {/* ── Startup ── */}
-      <section className="bg-surface-900 border border-surface-800 rounded-xl p-6 space-y-4">
-        <h3 className="text-sm font-semibold text-surface-300 uppercase tracking-wider">Startup</h3>
-        <ToggleField
-          label="Run on Windows login"
-          value={startupStatus?.enabled}
-          onChange={(enabled) => startupMutation.mutate(enabled ?? false)}
-          helpText="Automatically start Terminal Manager server when you log in to Windows"
-        />
-        {startupMutation.isError && (
-          <div className="text-sm px-4 py-2 bg-red-900/30 text-red-400 border border-red-800 rounded-lg">
-            {(startupMutation.error as Error).message}
           </div>
         )}
       </section>

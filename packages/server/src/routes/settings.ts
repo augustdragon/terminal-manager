@@ -1,16 +1,6 @@
 import { Router } from 'express';
 import { nanoid } from 'nanoid';
-import { execFile } from 'child_process';
-import { promisify } from 'util';
-import { resolve, dirname } from 'path';
-import { fileURLToPath } from 'url';
-import type { Logger } from 'pino';
 import type { ConfigStore } from '../services/config-store.js';
-
-const execFileAsync = promisify(execFile);
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const TASK_NAME = 'TerminalManager';
-const SERVER_ENTRY = resolve(__dirname, '../../dist/index.js');
 
 export const settingsRouter = Router();
 
@@ -100,39 +90,3 @@ settingsRouter.post('/import', async (req, res, next) => {
   }
 });
 
-settingsRouter.get('/startup', async (_req, res) => {
-  try {
-    await execFileAsync('schtasks.exe', ['/query', '/tn', TASK_NAME]);
-    res.json({ enabled: true });
-  } catch {
-    res.json({ enabled: false });
-  }
-});
-
-settingsRouter.post('/startup', async (req, res, next) => {
-  try {
-    const logger = req.app.locals.logger as Logger;
-    const { enabled } = req.body as { enabled: boolean };
-
-    if (enabled) {
-      const nodeExe = process.execPath;
-      const command = `"${nodeExe}" "${SERVER_ENTRY}"`;
-      await execFileAsync('schtasks.exe', [
-        '/create',
-        '/tn', TASK_NAME,
-        '/tr', command,
-        '/sc', 'onlogon',
-        '/rl', 'limited',
-        '/f',
-      ]);
-      logger.info({ command }, 'Registered startup task');
-    } else {
-      await execFileAsync('schtasks.exe', ['/delete', '/tn', TASK_NAME, '/f']);
-      logger.info('Removed startup task');
-    }
-
-    res.json({ enabled });
-  } catch (err) {
-    next(err);
-  }
-});
