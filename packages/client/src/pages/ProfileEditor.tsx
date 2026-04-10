@@ -390,37 +390,6 @@ export default function ProfileEditor() {
               opacity={form.opacity}
               useAcrylic={form.useAcrylic}
             />
-
-            {/* Quick info */}
-            <div className="mt-4 p-4 bg-surface-900 border border-surface-800 rounded-xl">
-              <h4 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-3">Profile Summary</h4>
-              <dl className="space-y-2 text-sm">
-                {form.commandline && (
-                  <div>
-                    <dt className="text-surface-500">Shell</dt>
-                    <dd className="font-mono text-surface-300 truncate">{form.commandline}</dd>
-                  </div>
-                )}
-                {form.startingDirectory && (
-                  <div>
-                    <dt className="text-surface-500">Directory</dt>
-                    <dd className="font-mono text-surface-300 truncate">{form.startingDirectory}</dd>
-                  </div>
-                )}
-                {form.startupCommand && (
-                  <div>
-                    <dt className="text-surface-500">Startup</dt>
-                    <dd className="font-mono text-surface-300 truncate">{form.startupCommand}</dd>
-                  </div>
-                )}
-                {form.colorScheme && (
-                  <div>
-                    <dt className="text-surface-500">Scheme</dt>
-                    <dd className="text-surface-300">{form.colorScheme}</dd>
-                  </div>
-                )}
-              </dl>
-            </div>
           </div>
         </div>
       </div>
