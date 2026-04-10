@@ -69,6 +69,17 @@ npm start
 
 `npm install` downloads dependencies (first run only). `npm start` builds the app, starts the server on `http://localhost:3099`, and opens your browser automatically.
 
+### Reset configuration
+
+To start fresh, delete the config file and restart:
+
+```bash
+rm data/config.json
+npm start
+```
+
+This removes all profiles and groups. The server creates a new config on startup and the dashboard will prompt you to import from Windows Terminal again.
+
 ## Development
 
 ```bash
