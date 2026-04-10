@@ -13,6 +13,8 @@ import {
 const DATA_DIR = path.resolve('data');
 const CONFIG_PATH = path.join(DATA_DIR, 'config.json');
 
+export { CONFIG_PATH };
+
 export class ConfigStore {
   private config: AppConfig | null = null;
 

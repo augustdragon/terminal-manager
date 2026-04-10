@@ -91,6 +91,12 @@ export default function Settings() {
             <p className="text-surface-200 mt-0.5 font-mono">localhost:{health?.port || '3099'}</p>
           </div>
           <div className="col-span-2">
+            <span className="text-surface-500">Terminal Manager Data</span>
+            <p className="text-surface-200 mt-0.5 font-mono text-xs break-all">
+              {health?.configPath || 'Unknown'}
+            </p>
+          </div>
+          <div className="col-span-2">
             <span className="text-surface-500">Windows Terminal Settings</span>
             <p className="text-surface-200 mt-0.5 font-mono text-xs break-all">
               {health?.wtSettingsPath || 'Not detected'}
