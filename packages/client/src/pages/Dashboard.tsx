@@ -22,7 +22,9 @@ function timeAgo(iso: string): string {
 }
 
 function ProfileIcon({ icon, size = 'text-lg' }: { icon: string; size?: string }) {
-  const isPath = /[/\\]/.test(icon) && /\.\w{1,5}$/.test(icon);
+  // Skip WT-internal URIs that can't render in a browser
+  if (/^ms-appx:|^ms-resource:|^\\u[0-9a-fA-F]/.test(icon)) return null;
+  const isPath = /^[A-Za-z]:[/\\]/.test(icon) && /\.\w{1,5}$/.test(icon);
   if (isPath) {
     return <img src={`/api/icon?path=${encodeURIComponent(icon)}`} alt="" className={`shrink-0 ${size === 'text-lg' ? 'w-5 h-5' : 'w-4 h-4'} object-contain`} />;
   }
@@ -260,13 +262,38 @@ export default function Dashboard() {
         </div>
 
         {profiles.length === 0 ? (
-          <div className="text-center py-12 text-surface-500 border border-dashed border-surface-700 rounded-xl">
-            <p className="mb-2">No profiles yet.</p>
-            <p className="text-sm">
-              <Link to="/import" className="text-blue-400 hover:underline">Import from Windows Terminal</Link>
-              {' or '}
-              <Link to="/profiles/new" className="text-blue-400 hover:underline">create a new one</Link>.
+          <div className="text-center py-12 border border-dashed border-surface-700 rounded-xl">
+            <p className="text-lg font-medium mb-2">Welcome to Terminal Manager</p>
+            <p className="text-sm text-surface-400 mb-6">
+              Import your existing Windows Terminal profiles to get started,<br />
+              or create a new one from scratch.
             </p>
+            <div className="flex justify-center gap-3">
+              <button
+                onClick={() => {
+                  api.getWTProfiles().then((wt: any[]) => {
+                    if (wt.length === 0) {
+                      showToast('No Windows Terminal profiles found to import', 'error');
+                      return;
+                    }
+                    const guids = wt.map((p: any) => p.guid);
+                    api.importWTProfiles(guids).then(() => {
+                      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+                      showToast(`Imported ${guids.length} profile(s) from Windows Terminal`, 'success');
+                    });
+                  });
+                }}
+                className="px-6 py-2.5 bg-blue-600 hover:bg-blue-500 text-sm rounded-lg font-medium transition-colors"
+              >
+                Import from Windows Terminal
+              </button>
+              <Link
+                to="/profiles/new"
+                className="px-6 py-2.5 bg-surface-700 hover:bg-surface-600 text-sm rounded-lg font-medium transition-colors"
+              >
+                Create New Profile
+              </Link>
+            </div>
           </div>
         ) : filteredProfiles.length === 0 ? (
           <div className="text-center py-8 text-surface-500">
