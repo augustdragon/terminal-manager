@@ -114,9 +114,9 @@ Goal: Refine the experience and add visual features.
 ### Pre-release checklist
 - [x] Production build mode working (server serves built client)
 - [ ] Test on a clean Windows machine (no dev dependencies)
-- [ ] Write README with screenshots, install instructions, and feature overview
+- [x] Write README with screenshots, install instructions, and feature overview
 - [ ] Create a short demo GIF (~30 seconds) showing: import profiles → customize → launch group
-- [ ] Choose a license (MIT is standard for dev tools)
+- [x] Choose a license (MIT is standard for dev tools)
 - [ ] Set up GitHub repo (public)
 
 ### Distribution channels

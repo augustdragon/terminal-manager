@@ -1,0 +1,95 @@
+# Terminal Manager
+
+A desktop tool for managing Windows Terminal profiles and launching multi-tab workspaces with one click.
+
+Terminal Manager sits alongside Windows Terminal as a visual dashboard for organizing your shell profiles, customizing their appearance, and launching complex multi-tab sessions instantly. Profiles sync directly into Windows Terminal's `settings.json`, so they appear natively in the WT dropdown.
+
+## Features
+
+**Profile Management**
+- Create, edit, clone, and organize terminal profiles
+- Full WT visual properties: color scheme, tab color, font, opacity, acrylic, background image
+- Shell picker with auto-detected and common shells (PowerShell, cmd, WSL, Git Bash)
+- Startup commands that run when a session opens
+- Profile notes for reminders ("uses staging DB", "needs VPN first")
+- Pin favorites to the top of the dashboard
+- File path icons rendered on cards
+- Duplicate name detection in the editor
+
+**Session Groups**
+- Build multi-tab workspaces with split panes
+- Profile selector per pane, horizontal/vertical split controls
+- Launch an entire workspace with one click
+- Live `wt.exe` command preview in the editor
+
+**Windows Terminal Integration**
+- Import existing profiles from Windows Terminal
+- Sync profiles to WT `settings.json` — they appear natively in the WT dropdown
+- Automatic backup before every sync (keeps last 5)
+- Drift detection shows when WT profiles have diverged from your config
+
+**Dashboard**
+- Search and filter by name or tag
+- Grid and list views
+- Drag-to-reorder with visual feedback
+- Last-launched timestamps
+- Profile validation warnings on launch (missing directories, shells, icons)
+- Export/import portable config files
+
+**System**
+- Runs on `localhost:3099`, bound to loopback only
+- Origin validation on mutating requests (CSRF protection)
+- Optional startup with Windows via Task Scheduler
+- Production mode: single `npm start` builds and serves everything
+
+## Quick Start
+
+**Prerequisites:** [Node.js](https://nodejs.org/) 18 or later
+
+```bash
+git clone https://github.com/augustdragon/terminal-manager.git
+cd terminal-manager
+npm install
+npm start
+```
+
+The server builds all packages, starts on `http://localhost:3099`, and opens your browser automatically.
+
+## Development
+
+```bash
+npm run dev
+```
+
+Runs the Express server (port 3099) and Vite dev server (port 5173) concurrently with hot reload.
+
+## How It Works
+
+Terminal Manager is a local web app with three packages:
+
+| Package | Role |
+|---------|------|
+| `packages/shared` | TypeScript types and Zod schemas shared between server and client |
+| `packages/server` | Express API — manages config, syncs to WT, launches terminals |
+| `packages/client` | React dashboard — profile editor, group builder, settings |
+
+Profiles are stored in `data/config.json` and synced to Windows Terminal's `settings.json` on save and launch. The sync writes WT-compatible profile entries keyed by GUID, so they appear in the WT dropdown alongside built-in profiles.
+
+Launches use `wt.exe` with an argument array (no shell interpretation) to open tabs and split panes. Group launches compose multi-tab commands using WT's `;` subcommand separator.
+
+## Tech Stack
+
+**Backend:** Express, Pino, Zod, Helmet, nanoid
+**Frontend:** React 19, React Router, TanStack Query, Tailwind CSS, dnd-kit, react-colorful
+**Build:** TypeScript, Vite, npm workspaces
+
+## Roadmap
+
+See [tasks/todo.md](tasks/todo.md) for the full roadmap. Upcoming:
+
+- **v0.3** — System tray launcher, CLI companion (`tm launch "ProfileName"`), launch history, keyboard shortcuts
+- **v0.4** — Color scheme editor, dark/light theme toggle, tab recovery, profile templates
+
+## License
+
+MIT
