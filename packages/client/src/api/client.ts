@@ -57,6 +57,8 @@ export const api = {
   getSettings: () => request<any>('/settings'),
   exportConfig: () => request<any>('/settings/export'),
   importConfig: (data: any) => request<any>('/settings/import', { method: 'POST', body: JSON.stringify(data) }),
+  getStartupStatus: () => request<{ enabled: boolean }>('/settings/startup'),
+  setStartup: (enabled: boolean) => request<{ enabled: boolean }>('/settings/startup', { method: 'POST', body: JSON.stringify({ enabled }) }),
 
   // Browse (native Windows dialogs)
   browseDirectory: (initialDirectory?: string) => request<{ path: string | null }>('/browse/directory', { method: 'POST', body: JSON.stringify({ initialDirectory }) }),

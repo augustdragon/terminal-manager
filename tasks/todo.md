@@ -80,8 +80,8 @@ Upgrade order (one at a time):
 ### v0.2 — Polish & Daily Driver (target: April 2026)
 Goal: Make it reliable enough to use every day without friction.
 
-- [ ] Production mode — single `npm start` serves built client, auto-opens browser
-- [ ] Startup with Windows — option to run server on login (Task Scheduler or startup folder)
+- [x] Production mode — single `npm start` serves built client, auto-opens browser
+- [x] Startup with Windows — option to run server on login (Task Scheduler or startup folder)
 - [x] Profile favorites / pin to top — star profiles for priority placement on dashboard
 - [x] Last launched timestamp — track usage, enable sort-by-recent
 - [x] Duplicate detection — warn when creating a profile with same name/directory as existing
@@ -112,7 +112,7 @@ Goal: Refine the experience and add visual features.
 ## Release & Distribution Plan
 
 ### Pre-release checklist
-- [ ] Production build mode working (server serves built client)
+- [x] Production build mode working (server serves built client)
 - [ ] Test on a clean Windows machine (no dev dependencies)
 - [ ] Write README with screenshots, install instructions, and feature overview
 - [ ] Create a short demo GIF (~30 seconds) showing: import profiles → customize → launch group
