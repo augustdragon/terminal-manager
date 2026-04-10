@@ -314,7 +314,7 @@ export default function Dashboard() {
                   {filteredProfiles.map((profile: any) => (
                     <SortableItem key={profile.id} id={profile.id}>
                       <div
-                        className="bg-surface-800 border border-surface-700 rounded-lg overflow-hidden hover:border-surface-500 transition-colors group h-[120px] relative"
+                        className="bg-surface-800 border border-surface-700 rounded-lg overflow-hidden hover:border-surface-500 transition-colors group h-[140px] relative"
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
                         <div
