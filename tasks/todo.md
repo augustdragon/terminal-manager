@@ -82,9 +82,9 @@ Goal: Make it reliable enough to use every day without friction.
 
 - [ ] Production mode — single `npm start` serves built client, auto-opens browser
 - [ ] Startup with Windows — option to run server on login (Task Scheduler or startup folder)
-- [ ] Profile favorites / pin to top — star profiles for priority placement on dashboard
-- [ ] Last launched timestamp — track usage, enable sort-by-recent
-- [ ] Duplicate detection — warn when creating a profile with same name/directory as existing
+- [x] Profile favorites / pin to top — star profiles for priority placement on dashboard
+- [x] Last launched timestamp — track usage, enable sort-by-recent
+- [x] Duplicate detection — warn when creating a profile with same name/directory as existing
 - [ ] Profile validation — check that starting directories exist, shells are installed, icons are valid paths before launch
 - [ ] Profile notes — free-text field for reminders ("uses staging DB", "needs VPN first")
 

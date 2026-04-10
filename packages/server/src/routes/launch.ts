@@ -33,6 +33,11 @@ launchRouter.post('/profile/:id', async (req, res, next) => {
 
     const cmd = buildProfileLaunchCommand(profile);
     launchCommand(cmd, logger);
+
+    // Record launch timestamp
+    configStore.updateProfile(req.params.id, { lastLaunchedAt: new Date().toISOString() });
+    await configStore.save();
+
     res.json({ launched: true, command: cmd.display, synced: true });
   } catch (err) {
     next(err);
@@ -77,6 +82,13 @@ launchRouter.post('/group/:id', async (req, res, next) => {
     const profiles = configStore.getProfiles();
     const cmd = buildGroupLaunchCommand(group, profiles);
     launchCommand(cmd, logger);
+
+    // Record launch timestamp on all profiles in the group
+    const now = new Date().toISOString();
+    for (const pid of profileIds) {
+      configStore.updateProfile(pid, { lastLaunchedAt: now });
+    }
+    await configStore.save();
 
     // Don't clear tabTitle here — WT hot-reloads settings.json, so removing
     // it would revert the tab title while the session is still running.

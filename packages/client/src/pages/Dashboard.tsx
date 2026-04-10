@@ -10,6 +10,17 @@ type Toast = { message: string; type: 'success' | 'error'; id: number };
 
 let toastId = 0;
 
+function timeAgo(iso: string): string {
+  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return 'just now';
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+
 function SortableItem({ id, children }: { id: string; children: React.ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const style = {
@@ -55,14 +66,26 @@ export default function Dashboard() {
 
   const launchProfile = useMutation({
     mutationFn: api.launchProfile,
-    onSuccess: () => showToast('Launched!', 'success', 2000),
+    onSuccess: () => {
+      showToast('Launched!', 'success', 2000);
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+    },
     onError: (err: Error) => showToast(err.message, 'error'),
   });
 
   const launchGroup = useMutation({
     mutationFn: api.launchGroup,
-    onSuccess: () => showToast('Launched!', 'success', 2000),
+    onSuccess: () => {
+      showToast('Launched!', 'success', 2000);
+      queryClient.invalidateQueries({ queryKey: ['profiles'] });
+    },
     onError: (err: Error) => showToast(err.message, 'error'),
+  });
+
+  const toggleFavorite = useMutation({
+    mutationFn: ({ id, isFavorite }: { id: string; isFavorite: boolean }) =>
+      api.updateProfile(id, { isFavorite }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['profiles'] }),
   });
 
   const deleteProfile = useMutation({
@@ -111,7 +134,11 @@ export default function Dashboard() {
     return name.includes(q) || tags.includes(q);
   };
 
-  const sortedProfiles = [...profiles].sort((a: any, b: any) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
+  const sortedProfiles = [...profiles].sort((a: any, b: any) => {
+    if (a.isFavorite && !b.isFavorite) return -1;
+    if (!a.isFavorite && b.isFavorite) return 1;
+    return (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity);
+  });
   const sortedGroups = [...groups].sort((a: any, b: any) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
 
   const filteredProfiles = sortedProfiles.filter(matchesSearch);
@@ -245,6 +272,13 @@ export default function Dashboard() {
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
                         <div className="flex items-center gap-2.5 mb-1.5">
+                          <button
+                            onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
+                            className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-700 hover:text-yellow-400'}`}
+                            title={profile.isFavorite ? 'Unpin' : 'Pin to top'}
+                          >
+                            {profile.isFavorite ? '\u2605' : '\u2606'}
+                          </button>
                           <span className="text-lg shrink-0">{profile.icon || '\u2B1B'}</span>
                           <h3 className="font-medium text-sm truncate">{profile.name}</h3>
                           {profile.wtGuid && (
@@ -279,6 +313,12 @@ export default function Dashboard() {
                                 {tag}
                               </span>
                             ))}
+                          </div>
+                        )}
+
+                        {profile.lastLaunchedAt && (
+                          <div className="text-xs text-surface-600 mb-1.5">
+                            Launched {timeAgo(profile.lastLaunchedAt)}
                           </div>
                         )}
 
@@ -324,10 +364,22 @@ export default function Dashboard() {
                         className="bg-surface-900 border border-surface-800 rounded-lg px-4 py-2 hover:border-surface-600 transition-colors group flex items-center gap-3"
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
+                        <button
+                          onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
+                          className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-700 hover:text-yellow-400'}`}
+                          title={profile.isFavorite ? 'Unpin' : 'Pin to top'}
+                        >
+                          {profile.isFavorite ? '\u2605' : '\u2606'}
+                        </button>
                         <span className="text-base shrink-0">{profile.icon || '\u2B1B'}</span>
                         <span className="font-medium text-sm truncate min-w-[120px]">{profile.name}</span>
                         {profile.wtGuid && (
                           <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" title="Synced to WT" />
+                        )}
+                        {profile.lastLaunchedAt && (
+                          <span className="text-xs text-surface-600 shrink-0">
+                            {timeAgo(profile.lastLaunchedAt)}
+                          </span>
                         )}
                         {profile.startingDirectory && (
                           <span className="text-xs text-surface-400 font-mono truncate" title={profile.startingDirectory}>

@@ -47,6 +47,12 @@ export default function ProfileEditor() {
     enabled: isEditing,
   });
 
+  // Load all profiles for duplicate detection
+  const { data: allProfiles = [] } = useQuery({
+    queryKey: ['profiles'],
+    queryFn: api.getProfiles,
+  });
+
   useEffect(() => {
     if (existingProfile) {
       setForm({
@@ -113,6 +119,13 @@ export default function ProfileEditor() {
     update('tags', updated.length > 0 ? updated : undefined);
   };
 
+  // Duplicate name detection
+  const duplicateName = form.name.trim()
+    ? allProfiles.find(
+        (p: any) => p.name.toLowerCase() === form.name.trim().toLowerCase() && p.id !== id
+      )
+    : null;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return;
@@ -171,6 +184,11 @@ export default function ProfileEditor() {
               onChange={(v) => update('name', v || '')}
               placeholder="My Custom Profile"
             />
+            {duplicateName && (
+              <p className="text-xs text-yellow-400 -mt-3">
+                A profile named "{duplicateName.name}" already exists
+              </p>
+            )}
             <ShellPicker
               value={form.commandline}
               onChange={(v) => update('commandline', v)}

@@ -104,7 +104,15 @@ profilesRouter.post('/', async (req, res, next) => {
     // by the time the user clicks Launch (avoids first-launch race)
     profile = await syncService.syncProfile(profile);
 
-    res.status(201).json(profile);
+    // Warn if a profile with the same name already exists
+    const duplicates = configStore.getProfiles().filter(
+      (p) => p.id !== profile.id && p.name.toLowerCase() === profile.name.toLowerCase()
+    );
+    const warning = duplicates.length > 0
+      ? `A profile named "${duplicates[0].name}" already exists`
+      : undefined;
+
+    res.status(201).json({ ...profile, ...(warning && { warning }) });
   } catch (err) {
     next(err);
   }
@@ -130,7 +138,15 @@ profilesRouter.put('/:id', async (req, res, next) => {
     const syncService = req.app.locals.syncService as SyncService;
     await syncService.syncProfile(updated);
 
-    res.json(updated);
+    // Warn if a profile with the same name already exists
+    const duplicates = configStore.getProfiles().filter(
+      (p) => p.id !== updated.id && p.name.toLowerCase() === updated.name.toLowerCase()
+    );
+    const warning = duplicates.length > 0
+      ? `A profile named "${duplicates[0].name}" already exists`
+      : undefined;
+
+    res.json({ ...updated, ...(warning && { warning }) });
   } catch (err) {
     next(err);
   }
