@@ -1,9 +1,31 @@
 import { Router } from 'express';
 import { nanoid } from 'nanoid';
+import fs from 'fs/promises';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import type { WTSettingsService } from '../services/wt-settings.js';
 import type { ConfigStore } from '../services/config-store.js';
 import type { TMProfile, WTProfile } from '@terminal-manager/shared';
 import type { Logger } from 'pino';
+
+const execFileAsync = promisify(execFile);
+
+/** Check if a commandline's executable is findable */
+async function commandlineExists(commandline?: string): Promise<boolean> {
+  if (!commandline) return true; // dynamic profiles without commandline are valid
+  const exe = commandline.split(/\s+/)[0].replace(/"/g, '');
+  // Check as absolute path first
+  try {
+    await fs.access(exe);
+    return true;
+  } catch {}
+  // Check on PATH
+  try {
+    await execFileAsync('where.exe', [exe], { timeout: 5000 });
+    return true;
+  } catch {}
+  return false;
+}
 
 export const importRouter = Router();
 
@@ -11,6 +33,7 @@ importRouter.get('/wt-profiles', async (req, res, next) => {
   try {
     const wtSettings = req.app.locals.wtSettings as WTSettingsService;
     const configStore = req.app.locals.configStore as ConfigStore;
+    const logger = req.app.locals.logger as Logger;
     const wtProfiles = await wtSettings.getProfiles();
 
     // Build a set of WT GUIDs that Terminal Manager already knows about,
@@ -20,10 +43,17 @@ importRouter.get('/wt-profiles', async (req, res, next) => {
         .flatMap((p) => [p.importedFrom, p.wtGuid].filter(Boolean))
     );
 
-    // Only show WT profiles that TM doesn't manage
-    const result = wtProfiles
-      .filter((p) => !knownGuids.has(p.guid))
-      .map((p) => ({ ...p, alreadyImported: false }));
+    // Only show WT profiles that TM doesn't manage and whose shell exists
+    const candidates = wtProfiles.filter((p) => !knownGuids.has(p.guid));
+    const result = [];
+    for (const p of candidates) {
+      const valid = await commandlineExists(p.commandline);
+      if (valid) {
+        result.push({ ...p, alreadyImported: false });
+      } else {
+        logger.info({ name: p.name, commandline: p.commandline }, 'Skipping import candidate — shell not found');
+      }
+    }
 
     res.json(result);
   } catch (err) {
