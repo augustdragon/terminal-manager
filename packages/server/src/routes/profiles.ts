@@ -27,13 +27,25 @@ profilesRouter.put('/reorder', async (req, res, next) => {
 
     const configStore = req.app.locals.configStore as ConfigStore;
     const profiles = configStore.getProfiles();
+    const submittedSet = new Set(ids);
+    const now = new Date().toISOString();
 
-    for (let i = 0; i < ids.length; i++) {
-      const profile = profiles.find((p) => p.id === ids[i]);
+    // Assign sort order to submitted IDs first, then append unsubmitted items
+    let order = 0;
+    for (const id of ids) {
+      const profile = profiles.find((p) => p.id === id);
       if (profile) {
-        (profile as any).sortOrder = i;
-        profile.updatedAt = new Date().toISOString();
+        (profile as any).sortOrder = order++;
+        profile.updatedAt = now;
       }
+    }
+    // Items not in the submitted list (e.g., hidden by search filter) keep stable order after
+    const remaining = profiles
+      .filter((p) => !submittedSet.has(p.id))
+      .sort((a, b) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
+    for (const profile of remaining) {
+      (profile as any).sortOrder = order++;
+      profile.updatedAt = now;
     }
 
     await configStore.save();

@@ -21,13 +21,23 @@ groupsRouter.put('/reorder', async (req, res, next) => {
 
     const configStore = req.app.locals.configStore as ConfigStore;
     const groups = configStore.getGroups();
+    const submittedSet = new Set(ids);
+    const now = new Date().toISOString();
 
-    for (let i = 0; i < ids.length; i++) {
-      const group = groups.find((g) => g.id === ids[i]);
+    let order = 0;
+    for (const id of ids) {
+      const group = groups.find((g) => g.id === id);
       if (group) {
-        (group as any).sortOrder = i;
-        group.updatedAt = new Date().toISOString();
+        (group as any).sortOrder = order++;
+        group.updatedAt = now;
       }
+    }
+    const remaining = groups
+      .filter((g) => !submittedSet.has(g.id))
+      .sort((a, b) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity));
+    for (const group of remaining) {
+      (group as any).sortOrder = order++;
+      group.updatedAt = now;
     }
 
     await configStore.save();

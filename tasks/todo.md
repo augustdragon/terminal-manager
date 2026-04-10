@@ -49,9 +49,9 @@ See [code-review-findings.md](code-review-findings.md) for full details.
 - [x] #4 Config import: remap profile IDs in group pane references
 
 ### Medium — fix in v0.2
-- [ ] #5 Replace execSync in browse routes with async child-process
-- [ ] #6 Reorder: merge filtered reorder into full list to avoid duplicate sortOrder
-- [ ] #7 Fix client/server contract mismatches in Settings page (health fields, import response)
+- [x] #5 Replace execSync in browse routes with async child-process
+- [x] #6 Reorder: merge filtered reorder into full list to avoid duplicate sortOrder
+- [x] #7 Fix client/server contract mismatches in Settings page (health fields, import response)
 
 ### Low — fix before v0.3
 - [ ] #8 Return generic error message in production, log details server-side only

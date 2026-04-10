@@ -311,7 +311,7 @@ export default function Settings() {
                   const text = await file.text();
                   const data = JSON.parse(text);
                   const result = await api.importConfig(data);
-                  setImportResult(`Imported ${result.profilesAdded} profile(s) and ${result.groupsAdded} group(s)`);
+                  setImportResult(`Imported ${result.importedProfiles} profile(s) and ${result.importedGroups} group(s)`);
                   queryClient.invalidateQueries({ queryKey: ['profiles'] });
                   queryClient.invalidateQueries({ queryKey: ['groups'] });
                 } catch (err) {
