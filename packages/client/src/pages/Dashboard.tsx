@@ -21,6 +21,14 @@ function timeAgo(iso: string): string {
   return `${days}d ago`;
 }
 
+function ProfileIcon({ icon, size = 'text-lg' }: { icon: string; size?: string }) {
+  const isPath = /[/\\]/.test(icon) && /\.\w{1,5}$/.test(icon);
+  if (isPath) {
+    return <img src={`/api/icon?path=${encodeURIComponent(icon)}`} alt="" className={`shrink-0 ${size === 'text-lg' ? 'w-5 h-5' : 'w-4 h-4'} object-contain`} />;
+  }
+  return <span className={`${size} shrink-0`}>{icon}</span>;
+}
+
 function SortableItem({ id, children }: { id: string; children: React.ReactNode }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
   const style = {
@@ -272,10 +280,13 @@ export default function Dashboard() {
                   {filteredProfiles.map((profile: any) => (
                     <SortableItem key={profile.id} id={profile.id}>
                       <div
-                        className="bg-surface-900 border border-surface-800 rounded-lg px-4 py-3 hover:border-surface-600 transition-colors group"
+                        className="bg-surface-800 border border-surface-700 rounded-lg overflow-hidden hover:border-surface-500 transition-colors group min-h-[120px] flex flex-col"
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
-                        <div className="flex items-center gap-2.5 mb-1.5">
+                        <div
+                          className="flex items-center gap-2.5 px-4 py-2.5 -mx-px -mt-px rounded-t-lg"
+                          style={{ backgroundColor: profile.tabColor ? `${profile.tabColor}30` : 'rgb(15 23 42 / 0.6)' }}
+                        >
                           <button
                             onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
                             className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-700 hover:text-yellow-400'}`}
@@ -283,12 +294,13 @@ export default function Dashboard() {
                           >
                             {profile.isFavorite ? '\u2605' : '\u2606'}
                           </button>
-                          <span className="text-lg shrink-0">{profile.icon || '\u2B1B'}</span>
+                          {profile.icon && <ProfileIcon icon={profile.icon} />}
                           <h3 className="font-medium text-sm truncate">{profile.name}</h3>
                           {profile.wtGuid && (
                             <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0 ml-auto" title="Synced to WT" />
                           )}
                         </div>
+                        <div className="px-4 py-2.5 flex flex-col flex-1">
 
                         {(profile.startingDirectory || profile.colorScheme || profile.startupCommand) && (
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-1.5">
@@ -335,7 +347,7 @@ export default function Dashboard() {
                           </div>
                         )}
 
-                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity mt-auto">
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
                             className="flex-1 px-2 py-1 bg-blue-600 hover:bg-blue-500 text-xs rounded font-medium transition-colors"
@@ -365,6 +377,7 @@ export default function Dashboard() {
                             Delete
                           </button>
                         </div>
+                        </div>
                       </div>
                     </SortableItem>
                   ))}
@@ -384,7 +397,7 @@ export default function Dashboard() {
                         >
                           {profile.isFavorite ? '\u2605' : '\u2606'}
                         </button>
-                        <span className="text-base shrink-0">{profile.icon || '\u2B1B'}</span>
+                        {profile.icon && <ProfileIcon icon={profile.icon} size="text-base" />}
                         <span className="font-medium text-sm truncate min-w-[120px]">{profile.name}</span>
                         {profile.wtGuid && (
                           <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" title="Synced to WT" />

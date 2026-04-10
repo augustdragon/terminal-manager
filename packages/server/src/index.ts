@@ -73,6 +73,18 @@ app.use('/api/sync', syncRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/browse', browseRouter);
 
+// Serve local icon files for dashboard display
+app.get('/api/icon', (req, res) => {
+  const filePath = req.query.path as string;
+  if (!filePath || !/\.(ico|png|jpg|jpeg|gif|svg|bmp)$/i.test(filePath)) {
+    res.status(400).json({ error: 'Invalid icon path' });
+    return;
+  }
+  res.sendFile(resolve(filePath), (err) => {
+    if (err && !res.headersSent) res.status(404).json({ error: 'Icon not found' });
+  });
+});
+
 // Static file serving in production mode
 if (isProduction) {
   app.use(express.static(clientDistPath));
