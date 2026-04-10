@@ -71,10 +71,10 @@ npm start
 
 ### Reset configuration
 
-To start fresh, delete the config file and restart. The config is stored at `data/config.json` in the project root (created on first run):
+To start fresh, delete the config file and restart. The config is stored at `packages/server/data/config.json` (created on first run):
 
 ```bash
-del data\config.json
+del packages\server\data\config.json
 npm start
 ```
 
