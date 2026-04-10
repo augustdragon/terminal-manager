@@ -27,7 +27,7 @@ function ProfileIcon({ icon, size = 'text-lg' }: { icon: string; size?: string }
   if (/\.\w{1,5}$/.test(icon) && !/[/\\]/.test(icon)) return null;
   const isPath = /^[A-Za-z]:[/\\]/.test(icon) && /\.\w{1,5}$/.test(icon);
   if (isPath) {
-    return <img src={`/api/icon?path=${encodeURIComponent(icon)}`} alt="" className={`shrink-0 ${size === 'text-lg' ? 'w-5 h-5' : 'w-4 h-4'} object-contain`} />;
+    return <img src={`/api/icon?path=${encodeURIComponent(icon)}`} alt="" className={`shrink-0 ${size === 'text-lg' ? 'w-5 h-5' : 'w-4 h-4'} object-contain`} onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} />;
   }
   return <span className={`${size} shrink-0`}>{icon}</span>;
 }
