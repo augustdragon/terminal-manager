@@ -31,9 +31,9 @@ launchRouter.post('/profile/:id', async (req, res, next) => {
       logger.info({ name: profile.name, guid: profile.wtGuid }, 'Auto-synced profile before launch');
     }
 
-    const command = buildProfileLaunchCommand(profile);
-    launchCommand(command, logger);
-    res.json({ launched: true, command, synced: true });
+    const cmd = buildProfileLaunchCommand(profile);
+    launchCommand(cmd, logger);
+    res.json({ launched: true, command: cmd.display, synced: true });
   } catch (err) {
     next(err);
   }
@@ -75,14 +75,14 @@ launchRouter.post('/group/:id', async (req, res, next) => {
     }
 
     const profiles = configStore.getProfiles();
-    const command = buildGroupLaunchCommand(group, profiles);
-    launchCommand(command, logger);
+    const cmd = buildGroupLaunchCommand(group, profiles);
+    launchCommand(cmd, logger);
 
     // Don't clear tabTitle here — WT hot-reloads settings.json, so removing
     // it would revert the tab title while the session is still running.
     // The tabTitle gets overwritten on the next sync or group launch.
 
-    res.json({ launched: true, command });
+    res.json({ launched: true, command: cmd.display });
   } catch (err) {
     next(err);
   }
@@ -97,6 +97,6 @@ launchRouter.get('/group/:id/preview', (req, res) => {
   }
 
   const profiles = configStore.getProfiles();
-  const command = buildGroupLaunchCommand(group, profiles);
-  res.json({ command });
+  const cmd = buildGroupLaunchCommand(group, profiles);
+  res.json({ command: cmd.display });
 });

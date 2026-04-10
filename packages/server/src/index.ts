@@ -9,6 +9,7 @@ import { exec } from 'child_process';
 import { DEFAULT_PORT } from '@terminal-manager/shared';
 import { errorHandler } from './middleware/error-handler.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
+import { createOriginGuard } from './middleware/origin-guard.js';
 import { healthRouter } from './routes/health.js';
 import { importRouter } from './routes/import.js';
 import { profilesRouter } from './routes/profiles.js';
@@ -57,6 +58,7 @@ if (!isProduction) {
   app.use(cors({ origin: ['http://localhost:5173', `http://localhost:${port}`] }));
 }
 app.use(express.json());
+app.use(createOriginGuard(port, isProduction));
 app.use(createRateLimiter());
 
 // Routes
@@ -84,8 +86,8 @@ if (isProduction) {
 // Error handler (must be last)
 app.use(errorHandler);
 
-const server = app.listen(port, () => {
-  logger.info({ port }, `Terminal Manager server running at http://localhost:${port}`);
+const server = app.listen(port, '127.0.0.1', () => {
+  logger.info({ port, host: '127.0.0.1' }, `Terminal Manager server running at http://127.0.0.1:${port}`);
   if (isProduction) {
     const url = `http://localhost:${port}`;
     exec(`start ${url}`);

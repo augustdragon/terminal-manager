@@ -38,6 +38,28 @@
 
 ---
 
+## Code Review Fixes (pre-release)
+
+See [code-review-findings.md](code-review-findings.md) for full details.
+
+### Critical — fix before public release
+- [x] #1 Bind server to 127.0.0.1, add Origin/CSRF validation for mutating routes
+- [x] #2 Remove `shell: true` from wt-launcher, use argument array for wt.exe
+- [ ] #3 Config init: only create on ENOENT, fail on corrupt/unreadable, backup `.corrupt`
+- [ ] #4 Config import: remap profile IDs in group pane references
+
+### Medium — fix in v0.2
+- [ ] #5 Replace execSync in browse routes with async child-process
+- [ ] #6 Reorder: merge filtered reorder into full list to avoid duplicate sortOrder
+- [ ] #7 Fix client/server contract mismatches in Settings page (health fields, import response)
+
+### Low — fix before v0.3
+- [ ] #8 Return generic error message in production, log details server-side only
+- [ ] #9 Group editor: apply computed expansion state on edit load
+- [ ] #10 Add tests for critical paths (config load, import remap, launch escaping, sync drift)
+
+---
+
 ## Dependency Upgrades
 
 See [dependency-upgrades.md](dependency-upgrades.md) for full test plan.
