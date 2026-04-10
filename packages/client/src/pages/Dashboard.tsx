@@ -323,7 +323,7 @@ export default function Dashboard() {
                             {profile.isFavorite ? '\u2605' : '\u2606'}
                           </button>
                           {profile.icon && <ProfileIcon icon={profile.icon} />}
-                          <h3 className="font-medium text-sm truncate">{profile.name}</h3>
+                          <h3 className="font-medium text-sm line-clamp-2">{profile.name}</h3>
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
                             className="ml-auto px-2.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-[10px] rounded font-medium transition-colors shrink-0"
@@ -417,7 +417,7 @@ export default function Dashboard() {
                             {profile.isFavorite ? '\u2605' : '\u2606'}
                           </button>
                           {profile.icon && <ProfileIcon icon={profile.icon} size="text-base" />}
-                          <span className="font-medium text-sm truncate flex-1">{profile.name}</span>
+                          <span className="font-medium text-sm line-clamp-2 flex-1">{profile.name}</span>
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
                             className="px-2.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-[10px] rounded font-medium transition-colors shrink-0"
