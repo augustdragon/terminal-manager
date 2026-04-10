@@ -54,8 +54,8 @@ See [code-review-findings.md](code-review-findings.md) for full details.
 - [x] #7 Fix client/server contract mismatches in Settings page (health fields, import response)
 
 ### Low — fix before v0.3
-- [ ] #8 Return generic error message in production, log details server-side only
-- [ ] #9 Group editor: apply computed expansion state on edit load
+- [x] #8 Return generic error message in production, log details server-side only
+- [x] #9 Group editor: apply computed expansion state on edit load
 - [ ] #10 Add tests for critical paths (config load, import remap, launch escaping, sync drift)
 
 ---

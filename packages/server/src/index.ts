@@ -51,6 +51,7 @@ app.locals.logger = logger;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const clientDistPath = resolve(__dirname, '../../client/dist');
 const isProduction = existsSync(resolve(clientDistPath, 'index.html'));
+app.locals.isProduction = isProduction;
 
 // Middleware
 app.use(helmet({ contentSecurityPolicy: false }));

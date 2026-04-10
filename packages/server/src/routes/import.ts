@@ -10,10 +10,15 @@ import type { Logger } from 'pino';
 
 const execFileAsync = promisify(execFile);
 
+/** Expand Windows environment variables like %SystemRoot% */
+function expandEnvVars(p: string): string {
+  return p.replace(/%([^%]+)%/g, (_, name) => process.env[name] || `%${name}%`);
+}
+
 /** Check if a commandline's executable is findable */
 async function commandlineExists(commandline?: string): Promise<boolean> {
   if (!commandline) return true; // dynamic profiles without commandline are valid
-  const exe = commandline.split(/\s+/)[0].replace(/"/g, '');
+  const exe = expandEnvVars(commandline.split(/\s+/)[0].replace(/"/g, ''));
   // Check as absolute path first
   try {
     await fs.access(exe);

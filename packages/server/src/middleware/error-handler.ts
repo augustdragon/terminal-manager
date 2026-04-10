@@ -9,5 +9,10 @@ export function errorHandler(
 ): void {
   const logger = req.app.locals.logger as Logger;
   logger.error({ err, method: req.method, url: req.url }, 'Unhandled error');
-  res.status(500).json({ error: 'Internal server error', message: err.message });
+
+  if (req.app.locals.isProduction) {
+    res.status(500).json({ error: 'Internal server error' });
+  } else {
+    res.status(500).json({ error: 'Internal server error', message: err.message });
+  }
 }

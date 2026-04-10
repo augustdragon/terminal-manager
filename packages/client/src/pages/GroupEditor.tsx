@@ -115,28 +115,30 @@ export default function GroupEditor() {
   // Seed form from existing group
   useEffect(() => {
     if (existingGroup) {
+      const tabs = (existingGroup.tabs || []).map((tab: any) => ({
+        key: genKey(),
+        title: tab.title,
+        panes: (tab.panes || []).map((pane: any) => ({
+          key: genKey(),
+          profileId: pane.profileId,
+          startingDirectory: pane.startingDirectory,
+          splitDirection: pane.splitDirection,
+          splitSize: pane.splitSize,
+        })),
+      }));
       setForm({
         name: existingGroup.name,
         icon: existingGroup.icon,
         color: existingGroup.color,
         tags: existingGroup.tags,
-        tabs: (existingGroup.tabs || []).map((tab: any) => ({
-          key: genKey(),
-          title: tab.title,
-          panes: (tab.panes || []).map((pane: any) => ({
-            key: genKey(),
-            profileId: pane.profileId,
-            startingDirectory: pane.startingDirectory,
-            splitDirection: pane.splitDirection,
-            splitSize: pane.splitSize,
-          })),
-        })),
+        tabs,
       });
       // Expand all tabs on load for edit mode
       const expanded: Record<string, boolean> = {};
-      existingGroup.tabs?.forEach((_: any, idx: number) => {
-        expanded[idx] = true;
+      tabs.forEach((tab: any) => {
+        expanded[tab.key] = true;
       });
+      setExpandedTabs(expanded);
     }
   }, [existingGroup]);
 
