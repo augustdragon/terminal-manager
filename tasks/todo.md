@@ -45,8 +45,8 @@ See [code-review-findings.md](code-review-findings.md) for full details.
 ### Critical — fix before public release
 - [x] #1 Bind server to 127.0.0.1, add Origin/CSRF validation for mutating routes
 - [x] #2 Remove `shell: true` from wt-launcher, use argument array for wt.exe
-- [ ] #3 Config init: only create on ENOENT, fail on corrupt/unreadable, backup `.corrupt`
-- [ ] #4 Config import: remap profile IDs in group pane references
+- [x] #3 Config init: only create on ENOENT, fail on corrupt/unreadable, backup `.corrupt`
+- [x] #4 Config import: remap profile IDs in group pane references
 
 ### Medium — fix in v0.2
 - [ ] #5 Replace execSync in browse routes with async child-process

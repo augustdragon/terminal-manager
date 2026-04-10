@@ -5,6 +5,7 @@ import {
   type AppConfig,
   type TMProfile,
   type SessionGroup,
+  AppConfigSchema,
   CONFIG_VERSION,
   WT_SETTINGS_PATHS,
 } from '@terminal-manager/shared';
@@ -18,27 +19,66 @@ export class ConfigStore {
   constructor(private logger: Logger) {}
 
   async initialize(): Promise<void> {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+
+    let raw: string;
     try {
-      await fs.mkdir(DATA_DIR, { recursive: true });
-      const raw = await fs.readFile(CONFIG_PATH, 'utf-8');
-      this.config = JSON.parse(raw) as AppConfig;
-      this.logger.info('Loaded existing config');
+      raw = await fs.readFile(CONFIG_PATH, 'utf-8');
+    } catch (err: any) {
+      if (err.code === 'ENOENT') {
+        // No config file — create a fresh one
+        await this.createFreshConfig();
+        return;
+      }
+      throw new Error(`Cannot read config file: ${err.message}`);
+    }
+
+    // Parse JSON
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
     } catch {
-      // Detect WT settings path
-      const wtPath = await this.detectWTSettingsPath();
-      this.config = {
-        version: CONFIG_VERSION,
-        profiles: [],
-        groups: [],
-        settings: {
-          wtSettingsPath: wtPath,
-          syncEnabled: false,
-          backupBeforeSync: true,
-          serverPort: 3099,
-        },
-      };
-      await this.save();
-      this.logger.info({ wtPath }, 'Created new config');
+      await this.backupCorrupt('invalid JSON');
+      await this.createFreshConfig();
+      return;
+    }
+
+    // Validate against schema
+    const result = AppConfigSchema.safeParse(parsed);
+    if (!result.success) {
+      await this.backupCorrupt('schema validation failed');
+      await this.createFreshConfig();
+      return;
+    }
+
+    this.config = result.data;
+    this.logger.info('Loaded existing config');
+  }
+
+  private async createFreshConfig(): Promise<void> {
+    const wtPath = await this.detectWTSettingsPath();
+    this.config = {
+      version: CONFIG_VERSION,
+      profiles: [],
+      groups: [],
+      settings: {
+        wtSettingsPath: wtPath,
+        syncEnabled: false,
+        backupBeforeSync: true,
+        serverPort: 3099,
+      },
+    };
+    await this.save();
+    this.logger.info({ wtPath }, 'Created new config');
+  }
+
+  private async backupCorrupt(reason: string): Promise<void> {
+    const corruptPath = CONFIG_PATH + '.corrupt';
+    try {
+      await fs.copyFile(CONFIG_PATH, corruptPath);
+      this.logger.warn({ corruptPath, reason }, 'Config file is corrupt — backed up and creating fresh config');
+    } catch (err: any) {
+      this.logger.error({ err, reason }, 'Failed to backup corrupt config file');
     }
   }
 

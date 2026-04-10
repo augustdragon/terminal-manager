@@ -45,11 +45,16 @@ settingsRouter.post('/import', async (req, res, next) => {
     let importedGroups = 0;
     const now = new Date().toISOString();
 
+    // Build old-ID → new-ID map so group pane references can be remapped
+    const profileIdMap = new Map<string, string>();
+
     for (const profile of profiles) {
       if (existingProfileIds.has(profile.id)) continue;
+      const newId = nanoid();
+      profileIdMap.set(profile.id, newId);
       const imported = {
         ...profile,
-        id: nanoid(),
+        id: newId,
         createdAt: now,
         updatedAt: now,
       };
@@ -59,9 +64,18 @@ settingsRouter.post('/import', async (req, res, next) => {
 
     for (const group of groups) {
       if (existingGroupIds.has(group.id)) continue;
+      // Remap pane profileId references to new IDs
+      const remappedTabs = (group.tabs || []).map((tab: any) => ({
+        ...tab,
+        panes: (tab.panes || []).map((pane: any) => ({
+          ...pane,
+          profileId: profileIdMap.get(pane.profileId) || pane.profileId,
+        })),
+      }));
       const imported = {
         ...group,
         id: nanoid(),
+        tabs: remappedTabs,
         createdAt: now,
         updatedAt: now,
       };
