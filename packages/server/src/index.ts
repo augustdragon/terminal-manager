@@ -2,6 +2,10 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import pino from 'pino';
+import { existsSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { exec } from 'child_process';
 import { DEFAULT_PORT } from '@terminal-manager/shared';
 import { errorHandler } from './middleware/error-handler.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
@@ -42,9 +46,16 @@ app.locals.wtSettings = wtSettings;
 app.locals.syncService = syncService;
 app.locals.logger = logger;
 
+// Detect production mode: client dist exists = serve static files
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const clientDistPath = resolve(__dirname, '../../client/dist');
+const isProduction = existsSync(resolve(clientDistPath, 'index.html'));
+
 // Middleware
 app.use(helmet({ contentSecurityPolicy: false }));
-app.use(cors({ origin: ['http://localhost:5173', `http://localhost:${port}`] }));
+if (!isProduction) {
+  app.use(cors({ origin: ['http://localhost:5173', `http://localhost:${port}`] }));
+}
 app.use(express.json());
 app.use(createRateLimiter());
 
@@ -60,11 +71,26 @@ app.use('/api/sync', syncRouter);
 app.use('/api/settings', settingsRouter);
 app.use('/api/browse', browseRouter);
 
+// Static file serving in production mode
+if (isProduction) {
+  app.use(express.static(clientDistPath));
+  // SPA fallback: non-API GET requests serve index.html
+  app.get('*', (_req, res) => {
+    res.sendFile(resolve(clientDistPath, 'index.html'));
+  });
+  logger.info('Production mode: serving client from %s', clientDistPath);
+}
+
 // Error handler (must be last)
 app.use(errorHandler);
 
 const server = app.listen(port, () => {
   logger.info({ port }, `Terminal Manager server running at http://localhost:${port}`);
+  if (isProduction) {
+    const url = `http://localhost:${port}`;
+    exec(`start ${url}`);
+    logger.info('Opening browser at %s', url);
+  }
 });
 
 server.on('error', (err: NodeJS.ErrnoException) => {
