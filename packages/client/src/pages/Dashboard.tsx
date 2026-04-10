@@ -289,7 +289,7 @@ export default function Dashboard() {
                         >
                           <button
                             onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
-                            className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-700 hover:text-yellow-400'}`}
+                            className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-500 hover:text-yellow-400'}`}
                             title={profile.isFavorite ? 'Unpin' : 'Pin to top'}
                           >
                             {profile.isFavorite ? '\u2605' : '\u2606'}
@@ -377,71 +377,58 @@ export default function Dashboard() {
                   {filteredProfiles.map((profile: any) => (
                     <SortableItem key={profile.id} id={profile.id}>
                       <div
-                        className="bg-surface-900 border border-surface-800 rounded-lg px-4 py-2 hover:border-surface-600 transition-colors group flex items-center gap-3"
+                        className="bg-surface-800 border border-surface-700 rounded-lg hover:border-surface-500 transition-colors group flex items-center"
                         style={profile.tabColor ? { borderLeftWidth: '3px', borderLeftColor: profile.tabColor } : undefined}
                       >
-                        <button
-                          onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
-                          className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-700 hover:text-yellow-400'}`}
-                          title={profile.isFavorite ? 'Unpin' : 'Pin to top'}
-                        >
-                          {profile.isFavorite ? '\u2605' : '\u2606'}
-                        </button>
-                        {profile.icon && <ProfileIcon icon={profile.icon} size="text-base" />}
-                        <span className="font-medium text-sm truncate min-w-[120px]">{profile.name}</span>
-                        {profile.wtGuid && (
-                          <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" title="Synced to WT" />
-                        )}
-                        {profile.lastLaunchedAt && (
-                          <span className="text-xs text-surface-600 shrink-0">
-                            {timeAgo(profile.lastLaunchedAt)}
-                          </span>
-                        )}
-                        {profile.notes && (
-                          <span className="text-xs text-surface-600 shrink-0" title={profile.notes}>
-                            {'\uD83D\uDCDD'}
-                          </span>
-                        )}
-                        {profile.startingDirectory && (
-                          <span className="text-xs text-surface-400 font-mono truncate" title={profile.startingDirectory}>
-                            {profile.startingDirectory.replace(/^.*[/\\]/, '')}
-                          </span>
-                        )}
-                        {profile.colorScheme && (
-                          <span className="text-xs px-1.5 py-0 bg-surface-800 text-surface-500 rounded shrink-0">
-                            {profile.colorScheme}
-                          </span>
-                        )}
-                        {profile.startupCommand && (
-                          <span className="text-xs text-surface-500 font-mono truncate" title={profile.startupCommand}>
-                            $ {profile.startupCommand}
-                          </span>
-                        )}
-                        {profile.tags && profile.tags.length > 0 && (
-                          <div className="flex gap-1 shrink-0">
-                            {profile.tags.map((tag: string) => (
-                              <span key={tag} className="text-xs px-1.5 bg-surface-800 text-surface-500 rounded">
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        )}
-                        <div className="flex gap-1.5 ml-auto shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-2 px-3 py-2 w-[280px] shrink-0">
+                          <button
+                            onClick={() => toggleFavorite.mutate({ id: profile.id, isFavorite: !profile.isFavorite })}
+                            className={`text-sm shrink-0 transition-colors ${profile.isFavorite ? 'text-yellow-400' : 'text-surface-500 hover:text-yellow-400'}`}
+                            title={profile.isFavorite ? 'Unpin' : 'Pin to top'}
+                          >
+                            {profile.isFavorite ? '\u2605' : '\u2606'}
+                          </button>
+                          {profile.icon && <ProfileIcon icon={profile.icon} size="text-base" />}
+                          <span className="font-medium text-sm truncate flex-1">{profile.name}</span>
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
-                            className="px-2 py-1 bg-blue-600 hover:bg-blue-500 text-xs rounded font-medium transition-colors"
+                            className="px-2.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-[10px] rounded font-medium transition-colors shrink-0"
                           >
                             Launch
                           </button>
+                        </div>
+                        <div className="flex items-center gap-3 flex-1 min-w-0 px-2 py-2 text-xs text-surface-400">
+                          {profile.startingDirectory && (
+                            <span className="truncate" title={profile.startingDirectory}>
+                              {profile.startingDirectory.replace(/^.*[/\\]/, '')}
+                            </span>
+                          )}
+                          {profile.colorScheme && (
+                            <span className="shrink-0">{profile.colorScheme}</span>
+                          )}
+                          {profile.startupCommand && (
+                            <span className="truncate" title={profile.startupCommand}>$ {profile.startupCommand}</span>
+                          )}
+                          {profile.lastLaunchedAt && (
+                            <span className="text-surface-600 shrink-0">{timeAgo(profile.lastLaunchedAt)}</span>
+                          )}
+                          {profile.notes && (
+                            <span className="text-surface-600 shrink-0" title={profile.notes}>{'\uD83D\uDCDD'}</span>
+                          )}
+                          {profile.wtGuid && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-green-500 shrink-0" title="Synced to WT" />
+                          )}
+                        </div>
+                        <div className="flex gap-1 px-2 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
                           <Link
                             to={`/profiles/${profile.id}/edit`}
-                            className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors text-center"
+                            className="px-2 py-0.5 bg-surface-700 hover:bg-surface-600 text-[10px] rounded transition-colors text-center"
                           >
                             Edit
                           </Link>
                           <button
                             onClick={() => cloneProfile.mutate(profile.id)}
-                            className="px-2 py-1 bg-surface-800 hover:bg-surface-700 text-xs rounded transition-colors"
+                            className="px-2 py-0.5 bg-surface-700 hover:bg-surface-600 text-[10px] rounded transition-colors"
                           >
                             Clone
                           </button>
@@ -451,7 +438,7 @@ export default function Dashboard() {
                                 deleteProfile.mutate(profile.id);
                               }
                             }}
-                            className="px-2 py-1 bg-surface-800 hover:bg-red-900/50 hover:text-red-400 text-xs rounded transition-colors"
+                            className="px-2 py-0.5 bg-surface-700 hover:bg-red-900/50 hover:text-red-400 text-[10px] rounded transition-colors"
                           >
                             Delete
                           </button>
