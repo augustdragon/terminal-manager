@@ -38,6 +38,21 @@
 
 ---
 
+## Dependency Upgrades
+
+See [dependency-upgrades.md](dependency-upgrades.md) for full test plan.
+
+Upgrade order (one at a time):
+- [ ] @types/node 22→25 (PR #7) — low risk
+- [ ] Pino 9→10 (PR #1) — low-medium risk
+- [ ] express-rate-limit 7→8 (PR #8) — medium risk
+- [ ] TypeScript 5→6 (PR #6) — medium risk
+- [ ] Vite 6→8 + plugin-react 4→6 (PR #9 + #5) — upgrade together
+- [ ] Tailwind 3→4 (PR #2) — medium-high risk, needs migration tool
+- [ ] Zod 3→4 (PR #3) — high risk, do last
+
+---
+
 ## Roadmap
 
 ### v0.2 — Polish & Daily Driver (target: April 2026)
