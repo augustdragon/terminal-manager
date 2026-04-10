@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { api } from '../api/client';
@@ -158,6 +158,12 @@ export default function Dashboard() {
 
   const filteredProfiles = sortedProfiles.filter(matchesSearch);
   const filteredGroups = sortedGroups.filter(matchesSearch);
+
+  // Compute min-width for list view name column so Launch buttons align
+  const listNameWidth = useMemo(() => {
+    const longest = filteredProfiles.reduce((max: number, p: any) => Math.max(max, (p.name || '').length), 0);
+    return `${Math.ceil(longest * 0.55 + 2)}em`;
+  }, [filteredProfiles]);
 
   const profileIds = filteredProfiles.map((p: any) => p.id);
   const groupIds = filteredGroups.map((g: any) => g.id);
@@ -417,7 +423,7 @@ export default function Dashboard() {
                             {profile.isFavorite ? '\u2605' : '\u2606'}
                           </button>
                           {profile.icon && <ProfileIcon icon={profile.icon} size="text-base" />}
-                          <span className="font-medium text-sm whitespace-nowrap">{profile.name}</span>
+                          <span className="font-medium text-sm whitespace-nowrap" style={{ minWidth: listNameWidth }}>{profile.name}</span>
                           <button
                             onClick={() => launchProfile.mutate(profile.id)}
                             className="px-2.5 py-0.5 bg-blue-600 hover:bg-blue-500 text-[10px] rounded font-medium transition-colors shrink-0"
