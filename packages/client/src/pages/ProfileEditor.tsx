@@ -25,6 +25,7 @@ interface ProfileForm {
   useAcrylic?: boolean;
   startupCommand?: string;
   tags?: string[];
+  notes?: string;
 }
 
 const defaultForm: ProfileForm = {
@@ -69,6 +70,7 @@ export default function ProfileEditor() {
         useAcrylic: existingProfile.useAcrylic,
         startupCommand: existingProfile.startupCommand,
         tags: existingProfile.tags,
+        notes: existingProfile.notes,
       });
     }
   }, [existingProfile]);
@@ -359,6 +361,19 @@ export default function ProfileEditor() {
                 ))}
               </div>
             )}
+          </section>
+
+          {/* Notes */}
+          <section className="bg-surface-900 border border-surface-800 rounded-xl p-6 space-y-4">
+            <h3 className="text-sm font-semibold text-surface-300 uppercase tracking-wider">Notes</h3>
+            <FormField
+              label="Notes"
+              value={form.notes}
+              onChange={(v) => update('notes', v)}
+              placeholder="Uses staging DB, needs VPN first, etc."
+              multiline
+              rows={3}
+            />
           </section>
         </div>
 

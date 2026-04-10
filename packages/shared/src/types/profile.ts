@@ -32,6 +32,7 @@ export const TMProfileSchema = z.object({
   sortOrder: z.number().optional(),
   isFavorite: z.boolean().optional(),
   lastLaunchedAt: z.string().optional(),
+  notes: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
@@ -63,6 +64,7 @@ export const UpdateProfileSchema = CreateProfileSchema.partial().extend({
   tags: z.array(z.string()).nullable().optional(),
   isFavorite: z.boolean().nullable().optional(),
   lastLaunchedAt: z.string().nullable().optional(),
+  notes: z.string().nullable().optional(),
 });
 
 export type UpdateProfile = z.infer<typeof UpdateProfileSchema>;

@@ -66,8 +66,12 @@ export default function Dashboard() {
 
   const launchProfile = useMutation({
     mutationFn: api.launchProfile,
-    onSuccess: () => {
-      showToast('Launched!', 'success', 2000);
+    onSuccess: (data: any) => {
+      if (data?.warnings?.length) {
+        showToast(`Launched with warnings: ${data.warnings.join('; ')}`, 'error', 5000);
+      } else {
+        showToast('Launched!', 'success', 2000);
+      }
       queryClient.invalidateQueries({ queryKey: ['profiles'] });
     },
     onError: (err: Error) => showToast(err.message, 'error'),
@@ -316,9 +320,18 @@ export default function Dashboard() {
                           </div>
                         )}
 
-                        {profile.lastLaunchedAt && (
-                          <div className="text-xs text-surface-600 mb-1.5">
-                            Launched {timeAgo(profile.lastLaunchedAt)}
+                        {(profile.lastLaunchedAt || profile.notes) && (
+                          <div className="flex items-center gap-2 mb-1.5">
+                            {profile.lastLaunchedAt && (
+                              <span className="text-xs text-surface-600">
+                                Launched {timeAgo(profile.lastLaunchedAt)}
+                              </span>
+                            )}
+                            {profile.notes && (
+                              <span className="text-xs text-surface-600 truncate" title={profile.notes}>
+                                {'\uD83D\uDCDD'} {profile.notes}
+                              </span>
+                            )}
                           </div>
                         )}
 
@@ -379,6 +392,11 @@ export default function Dashboard() {
                         {profile.lastLaunchedAt && (
                           <span className="text-xs text-surface-600 shrink-0">
                             {timeAgo(profile.lastLaunchedAt)}
+                          </span>
+                        )}
+                        {profile.notes && (
+                          <span className="text-xs text-surface-600 shrink-0" title={profile.notes}>
+                            {'\uD83D\uDCDD'}
                           </span>
                         )}
                         {profile.startingDirectory && (

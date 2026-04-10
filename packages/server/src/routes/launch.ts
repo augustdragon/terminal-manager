@@ -8,6 +8,7 @@ import {
   launchCommand,
 } from '../services/wt-launcher.js';
 import { SyncService as SyncCheck } from '../services/sync.js';
+import { validateProfile } from '../services/validate.js';
 
 export const launchRouter = Router();
 
@@ -31,6 +32,12 @@ launchRouter.post('/profile/:id', async (req, res, next) => {
       logger.info({ name: profile.name, guid: profile.wtGuid }, 'Auto-synced profile before launch');
     }
 
+    // Validate before launch (non-blocking — warnings only)
+    const validation = await validateProfile(profile);
+    if (validation.issues.length > 0) {
+      logger.warn({ issues: validation.issues, profile: profile.name }, 'Profile validation warnings');
+    }
+
     const cmd = buildProfileLaunchCommand(profile);
     launchCommand(cmd, logger);
 
@@ -38,7 +45,12 @@ launchRouter.post('/profile/:id', async (req, res, next) => {
     configStore.updateProfile(req.params.id, { lastLaunchedAt: new Date().toISOString() });
     await configStore.save();
 
-    res.json({ launched: true, command: cmd.display, synced: true });
+    res.json({
+      launched: true,
+      command: cmd.display,
+      synced: true,
+      ...(validation.issues.length > 0 && { warnings: validation.issues }),
+    });
   } catch (err) {
     next(err);
   }

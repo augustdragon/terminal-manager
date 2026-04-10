@@ -85,8 +85,8 @@ Goal: Make it reliable enough to use every day without friction.
 - [x] Profile favorites / pin to top — star profiles for priority placement on dashboard
 - [x] Last launched timestamp — track usage, enable sort-by-recent
 - [x] Duplicate detection — warn when creating a profile with same name/directory as existing
-- [ ] Profile validation — check that starting directories exist, shells are installed, icons are valid paths before launch
-- [ ] Profile notes — free-text field for reminders ("uses staging DB", "needs VPN first")
+- [x] Profile validation — check that starting directories exist, shells are installed, icons are valid paths before launch
+- [x] Profile notes — free-text field for reminders ("uses staging DB", "needs VPN first")
 
 ### v0.3 — Power Features (target: May 2026)
 Goal: Features that make the tool indispensable for multi-project workflows.
