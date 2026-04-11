@@ -99,6 +99,10 @@ Profiles are stored in `data/config.json` and synced to Windows Terminal's `sett
 
 Launches use `wt.exe` with an argument array (no shell interpretation) to open tabs and split panes. Group launches compose multi-tab commands using WT's `;` subcommand separator.
 
+## Notes
+
+- **Acrylic effect on VMs:** The acrylic blur effect requires GPU composition, which is not available in most virtual machines or Remote Desktop sessions. The opacity and acrylic settings will sync correctly to Windows Terminal, but the visual effect won't render without hardware acceleration. This is a Windows Terminal limitation, not a Terminal Manager issue.
+
 ## Tech Stack
 
 **Backend:** Express, Pino, Zod, Helmet, nanoid
@@ -107,7 +111,7 @@ Launches use `wt.exe` with an argument array (no shell interpretation) to open t
 
 ## Roadmap
 
-See [tasks/todo.md](tasks/todo.md) for the full roadmap. Upcoming:
+Upcoming:
 
 - **v0.3** — System tray launcher, CLI companion (`tm launch "ProfileName"`), launch history, keyboard shortcuts
 - **v0.4** — Color scheme editor, dark/light theme toggle, tab recovery, profile templates
