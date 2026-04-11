@@ -41,16 +41,14 @@ export class ConfigStore {
       parsed = JSON.parse(raw);
     } catch {
       await this.backupCorrupt('invalid JSON');
-      await this.createFreshConfig();
-      return;
+      throw new Error(`Config file is corrupt (invalid JSON). A backup was saved to ${CONFIG_PATH}.corrupt — fix or delete ${CONFIG_PATH} and restart.`);
     }
 
     // Validate against schema
     const result = AppConfigSchema.safeParse(parsed);
     if (!result.success) {
       await this.backupCorrupt('schema validation failed');
-      await this.createFreshConfig();
-      return;
+      throw new Error(`Config file failed validation. A backup was saved to ${CONFIG_PATH}.corrupt — fix or delete ${CONFIG_PATH} and restart.`);
     }
 
     this.config = result.data;

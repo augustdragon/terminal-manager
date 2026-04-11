@@ -2,8 +2,6 @@
 
 A desktop tool for managing Windows Terminal profiles and launching multi-tab workspaces with one click.
 
-![Terminal Manager Demo](demo.gif)
-
 Terminal Manager sits alongside Windows Terminal as a visual dashboard for organizing your shell profiles, customizing their appearance, and launching complex multi-tab sessions instantly. Profiles sync directly into Windows Terminal's `settings.json`, so they appear natively in the WT dropdown.
 
 ## Features
@@ -41,7 +39,6 @@ Terminal Manager sits alongside Windows Terminal as a visual dashboard for organ
 **System**
 - Runs on `localhost:3099`, bound to loopback only
 - Origin validation on mutating requests (CSRF protection)
-- Optional startup with Windows via Task Scheduler
 - Production mode: single `npm start` builds and serves everything
 
 ## Quick Start
