@@ -56,6 +56,9 @@ function buildPreview(form: GroupForm, profiles: { id: string; name: string }[])
   const lines: string[] = ['wt.exe'];
 
   form.tabs.forEach((tab, tabIdx) => {
+    const rootName = profileName(tab.panes[0]?.profileId ?? '');
+    const tabTitle = tab.title || rootName;
+
     tab.panes.forEach((pane, paneIdx) => {
       if (!pane.profileId) return;
 
@@ -76,9 +79,7 @@ function buildPreview(form: GroupForm, profiles: { id: string; name: string }[])
         parts.push(`-d "${pane.startingDirectory}"`);
       }
 
-      if (tab.title && paneIdx === 0) {
-        parts.push(`--title "${tab.title}"`);
-      }
+      parts.push(`--title "${tabTitle}"`);
 
       lines.push('  ' + parts.join(' '));
     });

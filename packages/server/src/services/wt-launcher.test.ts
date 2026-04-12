@@ -100,6 +100,32 @@ describe('buildGroupLaunchCommand', () => {
     expect(cmd.args).toContain('-V');
   });
 
+  it('defaults tab title to root pane profile name when no explicit title', () => {
+    const profiles = [
+      makeProfile({ id: 'p1', wtGuid: 'g1', name: 'Root Shell' }),
+      makeProfile({ id: 'p2', wtGuid: 'g2', name: 'Split Shell' }),
+    ];
+    const group: SessionGroup = {
+      id: 'grp',
+      name: 'Test Group',
+      tabs: [
+        {
+          panes: [
+            { profileId: 'p1' },
+            { profileId: 'p2', splitDirection: 'horizontal' },
+          ],
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+    const cmd = buildGroupLaunchCommand(group, profiles);
+    const titleIdx = cmd.args.indexOf('--title');
+    expect(titleIdx).toBeGreaterThan(-1);
+    expect(cmd.args[titleIdx + 1]).toBe('Root Shell');
+    expect(cmd.args).toContain('--suppressApplicationTitle');
+  });
+
   it('skips profiles not found in the profiles list', () => {
     const profiles = [makeProfile({ id: 'p1', wtGuid: 'g1', name: 'Shell' })];
     const group: SessionGroup = {

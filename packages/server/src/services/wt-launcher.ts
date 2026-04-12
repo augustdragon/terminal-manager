@@ -42,6 +42,10 @@ export function buildGroupLaunchCommand(
   const args: string[] = [];
 
   group.tabs.forEach((tab, tabIndex) => {
+    // Resolve the tab title once: explicit title, or root pane's profile name.
+    const rootProfile = profiles.find((p) => p.id === tab.panes[0]?.profileId);
+    const tabTitle = tab.title || rootProfile?.name;
+
     tab.panes.forEach((pane, paneIndex) => {
       const profile = profiles.find((p) => p.id === pane.profileId);
       if (!profile) return;
@@ -56,13 +60,14 @@ export function buildGroupLaunchCommand(
 
       if (paneIndex === 0) {
         args.push('new-tab');
-        appendProfileArgs(args, effective, tab.title || undefined);
       } else {
         const splitFlag = pane.splitDirection === 'horizontal' ? '-H' : '-V';
         args.push('split-pane', splitFlag);
         if (pane.splitSize) args.push('-s', pane.splitSize.toString());
-        appendProfileArgs(args, effective);
       }
+      // Apply the same title to every pane so WT doesn't change
+      // the tab label when focus shifts between panes.
+      appendProfileArgs(args, effective, tabTitle);
     });
   });
 

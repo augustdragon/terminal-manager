@@ -81,14 +81,15 @@ launchRouter.post('/group/:id', async (req, res, next) => {
     }
 
     // Workaround: WT doesn't reliably apply --title on the first tab via CLI.
-    // If the first tab has an explicit title, set tabTitle directly on the
-    // WT profile in settings.json before launching, then clear it after.
+    // Set tabTitle directly on the WT profile in settings.json before launching.
+    // Uses explicit tab title if set, otherwise falls back to root pane's profile name.
     const firstTab = group.tabs[0];
     const firstPaneProfile = firstTab ? configStore.getProfile(firstTab.panes[0]?.profileId) : null;
-    const needsTitleWorkaround = firstTab?.title && firstPaneProfile?.wtGuid;
+    const firstTabTitle = firstTab?.title || firstPaneProfile?.name;
+    const needsTitleWorkaround = firstTabTitle && firstPaneProfile?.wtGuid;
 
     if (needsTitleWorkaround) {
-      await syncService.setTabTitle(firstPaneProfile!.wtGuid!, firstTab.title!);
+      await syncService.setTabTitle(firstPaneProfile!.wtGuid!, firstTabTitle!);
     }
 
     const profiles = configStore.getProfiles();

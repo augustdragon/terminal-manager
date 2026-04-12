@@ -4,6 +4,14 @@ A desktop tool for managing Windows Terminal profiles and launching multi-tab wo
 
 Terminal Manager sits alongside Windows Terminal as a visual dashboard for organizing your shell profiles, customizing their appearance, and launching complex multi-tab sessions instantly. Profiles sync directly into Windows Terminal's `settings.json`, so they appear natively in the WT dropdown.
 
+## Screenshots
+
+![Dashboard](docs/screenshots/dashboard.png)
+*Profile dashboard with search, filtering, and one-click launch*
+
+![Profile Editor](docs/screenshots/profile-editor.png)
+*Full profile editor with shell picker, color schemes, and acrylic settings*
+
 ## Features
 
 **Profile Management**
