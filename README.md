@@ -13,8 +13,8 @@ Terminal Manager sits alongside Windows Terminal as a visual dashboard for organ
 - Startup commands that run when a session opens
 - Profile notes for reminders ("uses staging DB", "needs VPN first")
 - Pin favorites to the top of the dashboard
-- File path icons rendered on cards
-- Duplicate name detection in the editor
+- Add icons to cards
+- Add tags to profiles
 
 **Session Groups**
 - Build multi-tab workspaces with split panes
@@ -24,9 +24,8 @@ Terminal Manager sits alongside Windows Terminal as a visual dashboard for organ
 
 **Windows Terminal Integration**
 - Import existing profiles from Windows Terminal
-- Sync profiles to WT `settings.json` — they appear natively in the WT dropdown
-- Automatic backup before every sync (keeps last 5)
-- Drift detection shows when WT profiles have diverged from your config
+- Sync profiles to WT `settings.json` so they appear natively in the WT dropdown
+- Automatic backup before every sync 
 
 **Dashboard**
 - Search and filter by name or tag
@@ -108,13 +107,6 @@ Launches use `wt.exe` with an argument array (no shell interpretation) to open t
 **Backend:** Express, Pino, Zod, Helmet, nanoid
 **Frontend:** React 19, React Router, TanStack Query, Tailwind CSS, dnd-kit, react-colorful
 **Build:** TypeScript, Vite, npm workspaces
-
-## Roadmap
-
-Upcoming:
-
-- **v0.3** — System tray launcher, CLI companion (`tm launch "ProfileName"`), launch history, keyboard shortcuts
-- **v0.4** — Color scheme editor, dark/light theme toggle, tab recovery, profile templates
 
 ## License
 
