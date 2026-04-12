@@ -10,7 +10,10 @@ Terminal Manager sits alongside Windows Terminal as a visual dashboard for organ
 *Profile dashboard with search, filtering, and one-click launch*
 
 ![Profile Editor](docs/screenshots/profile-editor.png)
-*Full profile editor with shell picker, color schemes, and acrylic settings*
+*Profile editor with shell picker, startup commands, and live preview*
+
+![Group Editor](docs/screenshots/group-editor.png)
+*Session group editor — build multi-tab, split-pane workspaces with command preview*
 
 ## Features
 
