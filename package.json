@@ -1,6 +1,15 @@
 {
   "name": "terminal-manager",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "A desktop tool for managing Windows Terminal profiles and launching multi-tab workspaces",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/augustdragon/terminal-manager.git"
+  },
+  "homepage": "https://github.com/augustdragon/terminal-manager",
+  "license": "MIT",
+  "author": "August Professional Solutions",
+  "keywords": ["windows-terminal", "profile-manager", "terminal"],
   "private": true,
   "workspaces": ["packages/*"],
   "scripts": {

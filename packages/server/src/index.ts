@@ -3,9 +3,9 @@ import cors from 'cors';
 import helmet from 'helmet';
 import pino from 'pino';
 import { existsSync } from 'fs';
-import { resolve, dirname } from 'path';
+import { resolve, dirname, isAbsolute } from 'path';
 import { fileURLToPath } from 'url';
-import { exec } from 'child_process';
+import { execFile } from 'child_process';
 import { DEFAULT_PORT } from '@terminal-manager/shared';
 import { errorHandler } from './middleware/error-handler.js';
 import { createRateLimiter } from './middleware/rate-limit.js';
@@ -54,7 +54,18 @@ const isProduction = existsSync(resolve(clientDistPath, 'index.html'));
 app.locals.isProduction = isProduction;
 
 // Middleware
-app.use(helmet({ contentSecurityPolicy: false }));
+app.use(helmet({
+  contentSecurityPolicy: isProduction ? {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", "data:"],
+      fontSrc: ["'self'"],
+      connectSrc: ["'self'"],
+    },
+  } : false,
+}));
 if (!isProduction) {
   app.use(cors({ origin: ['http://localhost:5173', `http://localhost:${port}`] }));
 }
@@ -81,6 +92,10 @@ app.get('/api/icon', (req, res) => {
     res.status(400).json({ error: 'Invalid icon path' });
     return;
   }
+  if (!isAbsolute(filePath) || /(?:^|[\\/])\.\.(?:[\\/]|$)/.test(filePath)) {
+    res.status(400).json({ error: 'Invalid icon path' });
+    return;
+  }
   res.sendFile(resolve(filePath), (err) => {
     if (err && !res.headersSent) res.status(404).json({ error: 'Icon not found' });
   });
@@ -103,7 +118,9 @@ const server = app.listen(port, '127.0.0.1', () => {
   logger.info({ port, host: '127.0.0.1' }, `Terminal Manager server running at http://127.0.0.1:${port}`);
   if (isProduction) {
     const url = `http://localhost:${port}`;
-    exec(`start ${url}`);
+    execFile('cmd.exe', ['/c', 'start', '""', url], (err) => {
+      if (err) logger.warn({ err }, 'Failed to open browser');
+    });
     logger.info('Opening browser at %s', url);
   }
 });

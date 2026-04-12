@@ -193,7 +193,7 @@ export default function GroupEditor() {
       }
 
       // For creates: omit undefined fields (don't send null)
-      const payload: Record<string, unknown> = { name: data.name, tabs };
+      const payload: Parameters<typeof api.createGroup>[0] = { name: data.name, tabs };
       if (data.icon) payload.icon = data.icon;
       if (data.color) payload.color = data.color;
       if (data.tags && data.tags.length > 0) payload.tags = data.tags;
