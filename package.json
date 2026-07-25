@@ -19,7 +19,7 @@
     "test": "vitest"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0",
+    "concurrently": "^9.2.4",
     "typescript": "^6.0.2",
     "vitest": "^4.1.3"
   },
